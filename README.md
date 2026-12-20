@@ -11,15 +11,24 @@ About 400 new weaknesses are published every day and attackers use roughly 1 in 
 ## Results
 
 <!-- RESULTS -->
-Share of later attacks found when only 5% of each week's weaknesses can be checked. 116,709 weaknesses, January 2025 to September 2026, 191 of them attacked 2 to 90 days after publication.
+**With the agent.** 43,307 weaknesses published from 19 May to 18 September 2026, after the LLM's knowledge cutoff. 60 were attacked 2 to 90 days later. Each method may pick 5% per week.
 
 | Method | Attacks found | 95% interval |
 |---|---:|---:|
-| EPSS, first forecast | 25.7% | 18.5 to 32.7 |
-| CVSS | 39.1% | 31.4 to 47.6 |
-| First model (text and logistic regression) | 57.1% | 48.1 to 66.0 |
+| EPSS, first forecast | 25.0% | 11.5 to 40.0 |
+| CVSS | 46.9% | 34.0 to 61.0 |
+| Ranking model alone | 46.7% | 32.1 to 62.1 |
+| Agent that always gets extra evidence (main version) | 53.3% | 37.7 to 69.8 |
+| **Agent that looks only when needed** | **63.3%** | 48.4 to 78.4 |
 
-After 15 April 2026, when NIST stopped adding detail to most records, the first model only ties with CVSS: 47.7% against 46.4%, on 65 attacks.
+- Looking only when needed beat the ranking model by 16.7 points (6.7 to 27.8) and CVSS by 16.4 (1.3 to 31.4).
+- The main version missed its 10-point target. Always adding evidence cost 10.0 points against looking only when needed.
+- Most of the gain comes from the LLM reading the record. Looking for evidence added 1.7 points (0.0 to 5.7), which is not proof that it helps.
+- [Full results, checks and limits](agent/RESULTS.md). The test cost 56 cents.
+
+**Ranking alone.** 116,709 weaknesses from January 2025 to September 2026, 191 attacked later: EPSS 25.7%, CVSS 39.1%, our model 57.1% (48.1 to 66.0).
+
+**Bigger ranking models did worse.** On 2025 data, used to choose, logistic regression found 59.8%, embeddings 47.4%, boosted trees 42.3% and a fine-tuned security language model 27.3%. The order held on 2026 data: [all.txt](models/results/all.txt).
 <!-- /RESULTS -->
 
 ## How the test stays honest
