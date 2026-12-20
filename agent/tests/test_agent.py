@@ -41,3 +41,6 @@ def test_agent_looks_then_waits_for_a_person(ev, tmp_path):
     asyncio.run(go())
 def test_agent_stops_early_when_enough(ev, tmp_path):
     s = asyncio.run(G.build(client(tmp_path, True), ev, approve=False).compile().ainvoke({'cve': 'CVE-3'})); assert not s['looked'] and s['risk'] == 5
+def test_live_order_matches_the_tested_rule():
+    from evidence import combined
+    assert combined({'a': 1, 'b': 2, 'c': 3}, {'a': dict(score=1), 'b': dict(score=90), 'c': dict(score=50)}) == ['b', 'a', 'c']

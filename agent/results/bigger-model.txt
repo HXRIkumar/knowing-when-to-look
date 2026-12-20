@@ -1,0 +1,2 @@
+539 cases 39 attacked | AUC: ranking model 0.678 | gpt-6-luna 0.851 | gpt-6.1-terra 0.892 | difference [-0.003  0.086] | spent in total $0.795
+with the ranking model: luna 0.805 terra 0.822

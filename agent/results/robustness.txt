@@ -1,0 +1,36 @@
+all                                                  n= 60 EPSS  25.0 CVSS  46.9 model  46.7 record  61.7 always  53.3 needed  63.3
+needed minus record: 1.7 [0.  5.7]
+needed minus always: 10.0 [ 3.3 17.9]
+record minus always: 8.3 [ 1.9 15.4]
+different companies among the attacked: 40
+records that already mention attacks on day one: 35 attacked later: 2
+without records that mention attacks                 n= 58 EPSS  25.9 CVSS  46.8 model  46.6 record  62.9 always  55.2 needed  63.8
+published in 2026-05                                 n=  8 EPSS  12.5 CVSS  66.9 model  50.0 record  62.5 always  50.0 needed  62.5
+published in 2026-06                                 n= 18 EPSS  33.3 CVSS  61.1 model  33.3 record  61.1 always  55.6 needed  66.7
+published in 2026-07                                 n= 14 EPSS  50.0 CVSS  41.5 model  64.3 record  64.3 always  64.3 needed  64.3
+published in 2026-08                                 n= 14 EPSS   7.1 CVSS  21.4 model  50.0 record  57.1 always  42.9 needed  57.1
+published in 2026-09                                 n=  6 EPSS   0.0 CVSS  50.0 model  33.3 record  66.7 always  50.0 needed  66.7
+from 1 July (over 6 weeks after the LLM cutoff)      n= 34 EPSS  23.5 CVSS  34.7 model  52.9 record  61.8 always  52.9 needed  61.8
+one case per company and day                         n= 50 EPSS  26.0 CVSS  48.3 model  52.0 record  66.0 always  60.0 needed  68.0
+look when risk is 10 or more                         n= 60 EPSS  25.0 CVSS  46.9 model  46.7 record  61.7 always  53.3 needed  61.7
+look when risk is 15 or more                         n= 60 EPSS  25.0 CVSS  46.9 model  46.7 record  61.7 always  53.3 needed  61.7
+look when risk is 30 or more                         n= 60 EPSS  25.0 CVSS  46.9 model  46.7 record  61.7 always  53.3 needed  63.3
+look when risk is 50 or more                         n= 60 EPSS  25.0 CVSS  46.9 model  46.7 record  61.7 always  53.3 needed  63.3
+weights model:LLM 2:1                                n= 60 EPSS  25.0 CVSS  46.9 model  46.7 record  53.3 always  48.3 needed  53.3
+weights model:LLM 1:2                                n= 60 EPSS  25.0 CVSS  46.9 model  46.7 record  66.7 always  58.3 needed  65.0
+budget 2%                                            n= 60 EPSS  13.3 CVSS  30.8 model  33.3 record  41.7 always  38.3 needed  41.7
+budget 3%                                            n= 60 EPSS  16.7 CVSS  40.2 model  36.7 record  48.3 always  43.3 needed  46.7
+budget 10%                                           n= 60 EPSS  40.0 CVSS  63.0 model  66.7 record  75.0 always  73.3 needed  75.0
+found only with the agent: 11 | lost with the agent: 1
+           cve              v  cvss    epss  risk_record  risk_evidence
+CVE-2026-34910    ubiquitiinc  10.0 0.00096         72.0           12.0
+ CVE-2026-7473 aristanetworks   5.8 0.00029         96.0           98.0
+CVE-2026-20253         splunk   9.8 0.00067         82.0           18.0
+CVE-2026-12569            ptc   9.3 0.00499         72.0           18.0
+CVE-2026-48908  joomshapernet  10.0 0.00614         92.0           72.0
+CVE-2026-55255     langflowai   9.9 0.00236         18.0           18.0
+CVE-2026-48282          adobe  10.0 0.01021         88.0           72.0
+CVE-2026-18556          nable   8.2 0.00270         88.0           18.0
+CVE-2026-81578       papercut   8.8 0.00393         88.0           12.0
+CVE-2026-86060       mikrotik   9.2 0.00401         78.0           18.0
+CVE-2026-84869    connectwise   9.9 0.00382         78.0           35.0
