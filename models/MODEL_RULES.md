@@ -21,3 +21,7 @@ Candidates
 8. `mix2`: average rank of 2, 3, 4 and 7
 
 Items 7 and 8 were added on 20 December 2026, still before any score was seen. The embeddings and item 7 run on a Colab T4.
+
+## Choice, made on 2025 data only
+
+Recorded on 20 December 2026, before the 2026 results of the new models were seen. **`lr`, the pilot's logistic regression, is kept.** It found 59.8% of the 97 later attacks in 2025. The next best was `mix` with 55.2%, and the fine-tuned `secbert` found 27.3%.

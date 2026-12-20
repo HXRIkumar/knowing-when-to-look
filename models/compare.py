@@ -1,5 +1,6 @@
 """Compare stronger models with the pilot's logistic regression. Rules: MODEL_RULES.md
-python compare.py <folder with snap.parquet, epss.parquet, kev.json> <emb.npy> <emb_ids.parquet> <secbert.parquet>"""
+python compare.py <folder with snap.parquet, epss.parquet, kev.json> <emb.npy> <emb_ids.parquet> <secbert.parquet> [choose]
+With `choose`, only the 2025 choosing period is scored and shown."""
 import sys, pathlib, warnings; warnings.filterwarnings('ignore')
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / 'live'))
 from common import *
@@ -50,7 +51,7 @@ if not BASE.exists():                                 # the slow part, kept so t
         out['trees'] = h.fit(X[tr], y[tr], sample_weight=np.where(y[tr], 50, 1)).decision_function(X[te]); parts.append(out); print(q, len(tr), y[tr].sum(), len(te), y[te].sum(), flush=True)
     pd.concat(parts).to_parquet(BASE)
 if not pathlib.Path(FT).exists(): sys.exit('Saved. Waiting for the GPU model.')
-P = pd.read_parquet(BASE); P['week'] = P.day0.dt.to_period('W'); r = lambda c: P.groupby('week')[c].rank(pct=True)
+P = pd.read_parquet(BASE); CHOOSE = 'choose' in sys.argv; P = P[P.q < '2026'].copy() if CHOOSE else P; P['week'] = P.day0.dt.to_period('W'); r = lambda c: P.groupby('week')[c].rank(pct=True)
 P['mix'] = (r('lr+') + r('emb') + r('trees')) / 3; P['mix+epss'] = (r('mix') + r('epss')) / 2
 P['secbert'] = P.cve.map(pd.read_parquet(FT).set_index('cve').secbert); assert P.secbert.notna().all()
 P['mix2'] = (r('lr+') + r('emb') + r('trees') + r('secbert')) / 4
@@ -60,13 +61,14 @@ def picked(c, b=.05):
     lo, hi = g.rank(method='min', ascending=False), g.rank(method='max', ascending=False); return ((k - lo + 1) / (hi - lo + 1)).clip(0, 1)
 M = ['epss', 'cvss', 'lr', 'lr+', 'emb', 'trees', 'mix', 'mix+epss', 'secbert', 'mix2']
 for c in M: P['@' + c] = picked(c)
-P.drop(columns='week').to_parquet(B + '/compare.parquet')
+if not CHOOSE: P.drop(columns='week').to_parquet(B + '/compare.parquet')
 def boot(d, a, b, n=4000):
     g = d.groupby('v')[[a, b]].sum().assign(n=d.groupby('v').size()).values; i = np.random.default_rng(0).integers(0, len(g), (n, len(g))); s = g[i].sum(1)
     return np.percentile(100 * (s[:, 0] - s[:, 1]) / s[:, 2], [2.5, 97.5]).round(1)
 res = {}
 for name, m in dict(choosing_2025=P.q < '2026', confirming_2026=P.q >= '2026', after_15_Apr_2026=P.day0 >= '2026-04-15').items():
     A = P[m]; d = A[A.y == 1]; rows = []
+    if d.empty: continue
     for c in M: rows.append([c, round(100 * d['@' + c].mean(), 1), round(roc_auc_score(A.y, A[c].fillna(-1)), 3), round(average_precision_score(A.y, A[c].fillna(-1)), 4), *boot(d, '@' + c, '@lr'), *boot(d, '@' + c, '@cvss')])
     t = pd.DataFrame(rows, columns=['model', 'recall@5%', 'AUC', 'AP', 'vs_lr_low', 'vs_lr_high', 'vs_cvss_low', 'vs_cvss_high']); t.to_csv(OUT / f'{name}.csv', index=False)
     print(f'\n{name}: {len(A)} CVEs, {len(d)} attacked\n', t.to_string(index=False), flush=True)
