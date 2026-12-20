@@ -26,6 +26,8 @@ About 400 new weaknesses are published every day and attackers use roughly 1 in 
 - Most of the gain comes from the LLM reading the record. Looking for evidence added 1.7 points (0.0 to 5.7), which is not proof that it helps.
 - [Full results, checks and limits](agent/RESULTS.md). The test cost 56 cents.
 
+**Reading the vendor's page.** On 290 newer cases, 14 of them attacked later, adding the vendor's own page raised the AUC from 0.863 to 0.891. The interval of the difference includes zero (−0.007 to +0.080), so this is [not proof that it helps](agent/ADVISORY_RESULTS.md). The agent now saves these pages every day, so a larger test is possible.
+
 **Ranking alone.** 116,709 weaknesses from January 2025 to September 2026, 191 attacked later: EPSS 25.7%, CVSS 39.1%, our model 57.1% (48.1 to 66.0).
 
 **Bigger ranking models did worse.** On 2025 data, used to choose, logistic regression found 59.8%, embeddings 47.4%, boosted trees 42.3% and a fine-tuned security language model 27.3%. The order held on 2026 data: [all.txt](models/results/all.txt).
@@ -37,7 +39,8 @@ About 400 new weaknesses are published every day and attackers use roughly 1 in 
 - Every quarter is predicted by a model trained only on older cases whose outcome was already known.
 - The LLM is tested only on weaknesses published after its knowledge cutoff.
 - The agent's evidence tools return only what was known on the decision day. Tests check this.
-- Rules are written before results: [pilot](pilot/PILOT_RULES.md), [models](models/MODEL_RULES.md), [agent](agent/AGENT_RULES.md).
+- In tests, a vendor page counts only if we can prove what it said on day one. One Siemens page got a note about active attacks four days later.
+- Rules are written before results: [pilot](pilot/PILOT_RULES.md), [models](models/MODEL_RULES.md), [agent](agent/AGENT_RULES.md), [vendor pages](agent/ADVISORY_RULES.md).
 
 ## Run it
 
@@ -55,6 +58,7 @@ The agent needs an OpenAI key in `.env` as `OPENAI_API_KEY=...`. Spending stops 
 python -m venv .venv && .venv/bin/pip install -r live/requirements.txt -r agent/requirements.txt pytest
 .venv/bin/python -m pytest agent/tests
 .venv/bin/python agent/live.py 2026-12-19
+.venv/bin/python agent/read.py 2026-12-19   # only works on the day after
 ```
 
 ## What is in the repository
@@ -73,7 +77,7 @@ The agent's model client, spending cap, saved responses and input guards come fr
 - CISA's list doesn't contain every attack.
 - EPSS predicts a wider range of activity than this list, so this is not a full judgement of EPSS.
 - Few weaknesses are attacked, so the intervals are wide.
-- The agent doesn't open vendor web pages yet.
+- The agent reads vendor pages, but this doesn't change its order until a test shows that it helps. Pages that need JavaScript or a login can't be read.
 
 ## Closest work
 
