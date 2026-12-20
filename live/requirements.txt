@@ -1,0 +1,5 @@
+pandas
+pyarrow
+scikit-learn==1.10.0
+scipy
+joblib
