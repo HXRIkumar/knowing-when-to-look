@@ -10,13 +10,13 @@ To update it, run `./run.sh` once a day after 05:30 IST, when the UTC day ends. 
 | `train.py` | Trains the model on weaknesses at least 91 days old |
 | `common.py` | Turns a CVE record into the numbers the model uses |
 | `test_live.py` | Checks that live scores match the pilot that gave the 57% result |
-| `ledger/` | One file per finished day, never overwritten, with a checksum in `SHA256SUMS` |
+| `ledger/` | One file per finished day for the model and one for the agent, never overwritten, with a checksum in `SHA256SUMS` |
 | `data/snap.parquet` | First-day, day-7 and day-30 records rebuilt from the official history |
 
 ## Say this honestly
-- The score comes from a simple text model (TF-IDF and logistic regression). There is no LLM or agent yet.
-- "Look deeper" means at least two of six checklist items are missing. This rule has not been tested.
-- The page picks 5% of each day. The 57% result was measured picking 5% of each week.
+- The ranking model picks the top 15% of each day and the agent re-orders them. The page shows the best 5%. See `../agent/RESULTS.md`.
+- "Look deeper" on days without the agent means at least two of six checklist items are missing. That rule has not been tested.
+- The page picks 5% of each day. The tested results pick 5% of each week.
 - Days scored late are marked as a replay. They are not live predictions.
 - Live downloads use the record as it looks when you run the script, so run it soon after the day ends.
 - Checksums on your own laptop do not prove the date to others. Pushing the ledger to GitHub every day will.

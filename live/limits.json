@@ -1,1 +1,7 @@
-["The agent hasn’t opened vendor web pages yet. It uses dated records only.", "CISA’s list doesn’t contain every real attack.", "Your decisions are saved only in this browser."]
+[
+ "Days before 17 December show the ranking model only. The agent studied the later days.",
+ "The agent uses dated records only. It hasn\u2019t opened vendor web pages.",
+ "Always giving the agent more evidence made it worse in our test. It now looks only when the first risk is 20 or more.",
+ "CISA\u2019s list doesn\u2019t contain every real attack.",
+ "Your decisions are saved only in this browser."
+]

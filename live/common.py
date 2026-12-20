@@ -47,3 +47,8 @@ def feats(r):
         cwe='|'.join(x['cweId'] for p in cna.get('problemTypes', []) for x in p.get('descriptions', []) if x.get('cweId')),
         cvss=cvss, vec=vec, ssvc=ssvc, nref=len(refs), dom='|'.join(sorted({u.split('/')[2] for u in refs if u.count('/') >= 2}))[:300],
         tags='|'.join(sorted({t for x in cna.get('references', []) for t in x.get('tags', []) or []})))
+
+def combined(model_rank, agent):
+    """The tested order: the ranking model's position and the agent's risk count equally, inside the studied group."""
+    d = pd.DataFrame(dict(m=pd.Series(model_rank), a=pd.Series({c: x['score'] for c, x in agent.items()}))).dropna()
+    s = (-d.m).rank(pct=True) + d.a.rank(pct=True); return s.sort_values(ascending=False, kind='stable').index.tolist()
