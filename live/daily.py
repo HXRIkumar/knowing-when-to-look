@@ -92,7 +92,8 @@ def build(kev, meta):
         if f.exists():
             l = pd.read_csv(f); lag = (pd.to_datetime(l.cve.map(added)) - pd.Timestamp(d['day'])).dt.days; d['known'] = int((lag <= 1).sum()); hit = l[lag > 1]; d['attacked'], d['caught'] = len(hit), int(hit.flagged.sum())
     blob = json.dumps(dict(days=days, meta=meta, results=json.load(open(ROOT / 'results.json')), limits=json.load(open(ROOT / 'limits.json')))).replace('<', '\\u003c')
-    (ROOT / 'index.html').write_text((ROOT / 'template.html').read_text().replace('/*DATA*/null', blob))
+    page = (ROOT / 'template.html').read_text().replace('/*DATA*/null', blob)
+    for out in (ROOT / 'index.html', ROOT.parent / 'docs/index.html'): out.write_text(page)      # docs/ is the public page
 
 if __name__ == '__main__':
     print('Getting the latest lists...', flush=True)
