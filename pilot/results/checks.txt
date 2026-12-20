@@ -1,0 +1,13 @@
+no EPSS on its first day: all 0.0 attacked 0.0
+only CVEs that have an EPSS score: 116697 191 {'p_epss0': 25.7, 'p_cvss': 39.1, 'p_model': 57.1}
+epss 25.7 [18.5 32.7]
+cvss 39.1 [31.4 47.6]
+model 57.1 [48.1 66. ]
+combo(not tuned) 58.1 [49.5 67. ]
+model-cvss 18.0 [ 7.1 28.1]  model-epss 31.3 [20.5 42.4]
+                   p_epss0  p_cvss  p_model    n
+era                                             
+after NIST change     23.1    46.4     47.7   65
+before                27.1    35.3     61.9  126
+top vendors among attacked {'microsoft': 13, 'cisco': 10, 'ivanti': 8, 'fortinet': 5, 'google': 5, 'netscaler': 5, 'adobe': 5, 'na': 4}
+share reviewed for 80/90/95% recall [np.float64(15.0), np.float64(25.1), np.float64(38.3)]

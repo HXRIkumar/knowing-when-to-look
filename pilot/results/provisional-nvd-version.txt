@@ -1,0 +1,54 @@
+2025Q1 36848 74 11086 26
+2025Q2 47169 91 11165 27
+2025Q3 58358 117 11318 24
+2025Q4 69612 144 12085 20
+2026Q1 81033 168 14038 23
+2026Q2 92722 188 20085 37
+2026Q3 106964 211 32253 33
+
+test CVEs 112030 positives 190
+       0.01  0.05  0.10
+cvss   14.1  41.0  55.1
+epss0   6.8  25.6  39.5
+model  30.0  56.3  69.5
+vh      7.6  21.9  27.0
+epss0 AP 0.0063 AUC 0.641
+cvss AP 0.0117 AUC 0.799
+vh AP 0.003 AUC 0.565
+model AP 0.0501 AUC 0.886
+model - EPSS at 5%: 0.307 [0.222 0.398]
+model - vendor history at 5%: 0.345 [0.15 0.48]
+        cvss@0.05  epss0@0.05  vh@0.05  model@0.05   n
+q                                                     
+2025Q1       23.0         8.0     18.0        54.0  26
+2025Q2       46.0        30.0     22.0        78.0  27
+2025Q3       32.0        31.0     38.0        46.0  24
+2025Q4       40.0        30.0     12.0        55.0  20
+2026Q1       45.0        43.0     40.0        74.0  23
+2026Q2       58.0        22.0     12.0        49.0  37
+2026Q3       36.0        21.0     17.0        45.0  33
+
+WAITING: share of all later-attacked CVEs caught before the attack date, 5% budget
+0 already attacked while waiting 0.0 model 56.3 EPSS 25.6 | among still-open: model 56.3 EPSS 25.6
+7 already attacked while waiting 34.7 model 36.3 EPSS 20.0 | among still-open: model 55.6 EPSS 30.6
+30 already attacked while waiting 67.9 model 17.9 EPSS 10.5 | among still-open: model 55.7 EPSS 32.8
+
+All KEV CVEs published in test window 382 already in KEV within 1 day 125 lag quantiles of the rest [7.0, 30.0, 94.0]
+
+What the record contains on day 0
+             n  no_cvss  no_cwe
+Q                             
+2023Q3   1999    0.417   0.437
+2023Q4   7426    0.340   0.373
+2024Q1   8148    0.327   0.353
+2024Q2  10973    0.284   0.351
+2024Q3   8249    0.320   0.384
+2024Q4  10549    0.237   0.280
+2025Q1  11106    0.246   0.257
+2025Q2  11180    0.180   0.207
+2025Q3  11330    0.223   0.260
+2025Q4  12100    0.237   0.286
+2026Q1  14055    0.159   0.170
+2026Q2  20104    0.239   0.232
+2026Q3  36882    0.220   0.310
+2026Q4  48865    0.219   0.213

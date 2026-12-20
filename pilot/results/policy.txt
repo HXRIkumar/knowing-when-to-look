@@ -1,0 +1,17 @@
+positives 191
+hindsight table (share caught before attack)
+(1.0, 0.0, 0.0)      57.1
+(0.75, 0.25, 0.0)    53.9
+(0.75, 0.0, 0.25)    52.4
+(0.5, 0.5, 0.0)      50.8
+(0.5, 0.25, 0.25)    48.7
+(0.5, 0.0, 0.5)      47.6
+(0.25, 0.75, 0.0)    47.1
+(0.25, 0.5, 0.25)    43.5
+2025Q3 split (0.75, 0.25, 0.0) caught 11 act-now 15 of 24
+2025Q4 split (1.0, 0.0, 0.0) caught 10 act-now 10 of 20
+2026Q1 split (1.0, 0.0, 0.0) caught 17 act-now 17 of 23
+2026Q2 split (1.0, 0.0, 0.0) caught 15 act-now 15 of 37
+2026Q3 split (1.0, 0.0, 0.0) caught 18 act-now 18 of 34
+out-of-time: learned split 71 act now 75 of 138
+share of CVEs to review for 80/90/95% recall: [np.float64(15.0), np.float64(25.1), np.float64(38.3)]

@@ -1,0 +1,19 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# large or rebuilt data (see README: download from the release)
+live/data/
+agent/.state/
+models/__pycache__/
+# personal notes and documents sent directly
+Team-Brief.md
+00-READ-FIRST.md
+Research-Evidence.md
+For-Maam.pdf
+Every-Word-Simple-English.pdf
+Project-Brief.pdf
+The-Project-Explained.pdf
+docs/src/
+set_key.sh
