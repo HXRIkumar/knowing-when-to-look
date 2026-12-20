@@ -42,3 +42,7 @@ def test_order_limit_and_failures():
 
 def test_html_keeps_text_only():
     p = A.Text(); p.feed('<p>Keep</p><script>drop()</script><nav>menu</nav><p>this</p>'); assert ''.join(p.out) == 'Keepthis'
+
+def test_long_page_starts_at_this_flaw():
+    page = 'cookies ' * 1000 + 'CVE-2026-5 heap overflow'; assert 'CVE-2026-5 heap' in A.near(page, 'CVE-2026-5')[:A.PAGE]
+    assert A.near('short CVE-2026-5', 'CVE-2026-5') == 'short CVE-2026-5' and A.near(page, 'CVE-2026-9') == page

@@ -7,5 +7,5 @@ $PY -c "import sklearn, langgraph, openai, pydantic_settings" 2>/dev/null || $PY
 [ -f data/model.joblib ] || $PY -W ignore train.py || exit 1
 [ $# -gt 0 ] || set -- $($PY -c "import datetime as d; t = d.datetime.now(d.timezone.utc).date(); print(t - d.timedelta(1), t)")
 $PY -W ignore daily.py "$@" || exit 1
-if [ -f ../.env ]; then $PY -W ignore ../agent/live.py "$@" && $PY -W ignore daily.py page; else echo "No ../.env file with an OpenAI key, so the agent was skipped."; fi
+if [ -f ../.env ]; then $PY -W ignore ../agent/live.py "$@" && $PY -W ignore ../agent/read.py "$@" && $PY -W ignore daily.py page; else echo "No ../.env file with an OpenAI key, so the agent was skipped."; fi
 open index.html 2>/dev/null || echo "Open live/index.html in your browser."

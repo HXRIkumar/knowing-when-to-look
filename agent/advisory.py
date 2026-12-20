@@ -98,6 +98,9 @@ class Text(html.parser.HTMLParser):
     def handle_starttag(self, t, a): self.skip += t in self.SKIP
     def handle_endtag(self, t): self.skip = max(0, self.skip - (t in self.SKIP))
     def handle_data(self, d): self.skip or self.out.append(d)
+def near(text, cve, size=PAGE):
+    """Long pages list many flaws. Start where this one is first named."""
+    i = text.find(cve); return text[max(0, i - 300):] if i > size - 500 else text
 def today(url):
     if order(url) < len(DATED) and (t := dated(url, datetime.now(timezone.utc))): return t
     p = Text(); p.feed(fetch(url)); return tidy('\n'.join(p.out)) or None

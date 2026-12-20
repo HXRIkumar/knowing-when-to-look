@@ -10,10 +10,12 @@ To update it, run `./run.sh` once a day after 05:30 IST, when the UTC day ends. 
 | `train.py` | Trains the model on weaknesses at least 91 days old |
 | `common.py` | Turns a CVE record into the numbers the model uses |
 | `test_live.py` | Checks that live scores match the pilot that gave the 57% result |
-| `ledger/` | One file per finished day for the model and one for the agent, never overwritten, with a checksum in `SHA256SUMS` |
+| `ledger/` | One file per finished day for the model, the agent, the vendor pages saved and the risk after reading them, never overwritten, with a checksum in `SHA256SUMS` |
 | `data/snap.parquet` | First-day, day-7 and day-30 records rebuilt from the official history |
 
 ## Say this honestly
+- Vendor pages are saved only on the day after publication. A missed day can't be recovered, because vendors edit their pages.
+- The risk after reading a vendor page is shown but doesn't change the order. See `../agent/ADVISORY_RESULTS.md`.
 - The ranking model picks the top 15% of each day and the agent re-orders them. The page shows the best 5%. See `../agent/RESULTS.md`.
 - "Look deeper" on days without the agent means at least two of six checklist items are missing. That rule has not been tested.
 - The page picks 5% of each day. The tested results pick 5% of each week.

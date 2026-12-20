@@ -1,6 +1,6 @@
 [
  "Days before 17 December show the ranking model only. The agent studied the later days.",
- "The agent uses dated records only. It hasn\u2019t opened vendor web pages.",
+ "The agent now reads vendor pages on the day. Our first test of this (14 attacks) was too small to show that it helps, so it doesn\u2019t change the order.",
  "Always giving the agent more evidence made it worse in our test. It now looks only when the first risk is 20 or more.",
  "CISA\u2019s list doesn\u2019t contain every real attack.",
  "Your decisions are saved only in this browser."
