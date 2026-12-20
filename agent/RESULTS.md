@@ -16,7 +16,7 @@ Run once on 20 December 2026 under [AGENT_RULES.md](AGENT_RULES.md). 43,307 vuln
 - **The main version missed its target.** We asked for at least 10 points with an interval above zero. It gained 6.7, with an interval touching zero.
 - **The version that looks only when needed passed.** It was fixed before the test as the second version. It also beat CVSS by 16.4 points (1.3 to 31.4).
 - **More information made the agent worse.** Always adding evidence lost 10.0 points against looking only when needed (3.3 to 17.9). Most evidence says "few similar cases were attacked", which pulls down the risk of cases that really were attacked.
-- **Most of the gain comes from the LLM reading the record.** Looking for evidence in 23% of cases added only 1.7 points over never looking (0.0 to 5.7). We can't yet claim that looking helps.
+- **Most of the gain comes from the LLM reading the record.** Looking for evidence in 23% of cases added only 1.7 points over never looking (0.0 to 5.7). We can't yet claim that looking helps. A later test of [reading the vendor's own page](ADVISORY_RESULTS.md) didn't settle it either.
 
 ## Checks made after the result
 

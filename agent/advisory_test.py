@@ -20,6 +20,10 @@ class Answer(BaseModel):
 def ask(record, page=''):
     text = data_block('public record on the first day', record) + ('\n' + data_block('vendor_advisory', page) if page else ''); return [{'role': 'user', 'content': text}]
 
+def record_only(df):
+    """Evidence without its history tools: enough to write the first-day record."""
+    ev = Evidence.__new__(Evidence); ev.df = df.reset_index(drop=True); ev.at = pd.Series(ev.df.index, index=ev.df.cve); return ev
+
 async def study(cases, ev, model):
     gate = asyncio.Semaphore(24)
     call = lambda role, inp, schema, n: model.complete(role, instructions=G.RULES, input=inp, schema=schema, max_output_tokens=n)
@@ -55,9 +59,8 @@ def report(d):
     print('\nAttacked cases'); print(r[r.y == 1][['cve', 'vendor', 'lag', 'base', 'first', 'without', 'with_page']].round(3).to_string(index=False))
 
 if __name__ == '__main__':
-    d = pd.read_parquet(sys.argv[1]); D = sys.argv[2]; d = d[(d.y == 1) | (d.page != '')].reset_index(drop=True)
+    d = pd.read_parquet(sys.argv[1]); D = sys.argv[2]; d = d[(d.y == 1) | (d.page != '')].reset_index(drop=True).drop(columns='first')
     snap = pd.read_parquet(D + '/snap.parquet'); snap = snap[snap.age == 0].copy(); snap['day0'] = snap['first'].dt.floor('D'); snap = snap[snap.cve.isin(d.cve)]
     model = ModelClient(Settings(llm_mode='replay' if 'replay' in sys.argv else 'live')); before = model.ledger.spent()
-    ev = Evidence.__new__(Evidence); ev.df = snap.reset_index(drop=True); ev.at = pd.Series(ev.df.index, index=ev.df.cve)      # only the record is needed here
-    d = d.merge(asyncio.run(study(d, ev, model)), on='cve'); print(f'spent on this test ${model.ledger.spent() - before:.4f}, in total ${model.ledger.spent():.4f}\n'); report(d)
+    d = d.merge(asyncio.run(study(d, record_only(snap), model)), on='cve'); print(f'spent on this test ${model.ledger.spent() - before:.4f}, in total ${model.ledger.spent():.4f}\n'); report(d)
     d[['cve', 'day0', 'vendor', 'y', 'lag', 'r', 'n', 'base', 'first', 'without', 'with_page', 'used']].to_csv(pathlib.Path(__file__).parent / 'results/advisory.csv', index=False)

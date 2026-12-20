@@ -1,0 +1,38 @@
+spent on this test $0.0000, in total $0.8483
+
+290 cases with a readable page, 14 attacked, 13 companies among them
+
+ranking model alone                AUC 0.805   in the top third 12.0 of 14
+LLM, record only                   AUC 0.847   in the top third 11.5 of 14
+LLM, record and page               AUC 0.890   in the top third 12.3 of 14
+FINAL ORDER, record only           AUC 0.863   in the top third 11.0 of 14
+FINAL ORDER, record and page       AUC 0.891   in the top third 11.0 of 14
+agent today, never looks           AUC 0.818   in the top third 11.0 of 14
+agent reads page if risk >= 20     AUC 0.819   in the top third 11.0 of 14
+
+MAIN: final order, page minus no page    +0.028 (-0.007 to +0.080)
+LLM alone, page minus no page            +0.043 (-0.010 to +0.109)
+agent reading when needed minus never    +0.001 (-0.001 to +0.003)
+
+pages already speaking of attacks: 4, of which attacked 4. Without them: +0.037 (-0.012 to +0.105)
+average change in risk after reading: attacked 1.8 | others -2.7
+quotes 580 from the page 338 not exact, removed 15
+read if risk >= 20: 37 of 290
+attacks with no readable page: 24, first risk median 75.0 | with a page: 78.0
+
+Attacked cases
+            cve                     vendor  lag  base  first  without  with_page
+ CVE-2026-96654                       Plex 27.0 0.960      8     18.0       18.0
+ CVE-2026-96656                       Plex 27.0 0.890      1      8.0       18.0
+CVE-2026-110447                  Collabora  9.0 0.997     99     96.0       99.0
+CVE-2026-109619                  PHP Group  5.0 0.857     18     72.0       35.0
+CVE-2026-116606         Barracuda Networks  8.0 0.981     96     94.0       94.0
+CVE-2026-102895                   gpustack  5.0 0.959     98     99.0       99.0
+CVE-2026-123158                    OpenBSD  4.0 0.942     18     88.0       92.0
+CVE-2026-116779                 signalwire  4.0 0.973     78     88.0       96.0
+CVE-2026-129448 Apache Software Foundation  3.0 0.960     98     99.0      100.0
+CVE-2026-132224                 Optimizely  6.0 0.968      8      8.0        8.0
+CVE-2026-131914                     Idunno  5.0 0.966     18     72.0       98.0
+CVE-2026-133968              Project-MONIA  3.0 0.999     98     72.0       99.0
+CVE-2026-133469      vatesfr|xen-orchestra  2.0 0.990    100     99.0       98.0
+CVE-2026-140097                     vitejs 11.0 0.981     78     88.0       72.0
