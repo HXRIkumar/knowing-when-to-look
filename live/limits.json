@@ -1,7 +1,7 @@
 [
  "The AI agent studied 17 to 19 December only. Other days show the ranking model alone, to keep the budget for a final test in March 2027.",
  "The agent now reads vendor pages on the day. Our first test of this (14 attacks) was too small to show that it helps, so it doesn’t change the order.",
- "Always giving the agent more evidence made it worse in our test. We also found no proof that it knows when to look further.",
+ "Giving the agent more evidence made its order worse, also in a test over two years. We found no proof that it knows when to look further.",
  "CISA’s list doesn’t contain every real attack.",
  "Your decisions are saved only in this browser."
 ]

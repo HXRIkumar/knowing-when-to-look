@@ -1,12 +1,16 @@
 # Knowing When to Look: Does an AI Agent Know When First-Day Information Is Enough?
 
-*Draft of 22 December 2026. The forward test is planned for March 2027, so its results are pending.*
+*Draft of 22 December 2026.*
 
 ## Abstract
 
-When a software vulnerability becomes public, a security team must decide the same day whether it is urgent. We ask whether an AI agent knows when the public record is enough for that decision, and whether looking further helps only when the agent chooses to look. The agent re-orders the top 15% of a simple ranking model. We tested it on 43,307 vulnerabilities published after the language model's knowledge cutoff, 60 of them attacked later. With a 5% budget, the version that looks only when needed found 63.3% of the attacks, against 46.7% for the ranking model and 53.3% for the version that always looks. A second test, on vendor web pages as they stood on the first day, did not show that reading them helps (+0.028 AUC, −0.007 to +0.080).
+When a software vulnerability becomes public, a security team must decide the same day whether it is urgent. We ask whether an AI agent knows when the public record is enough for that decision, and whether looking further helps. The agent re-orders the top 15% of a simple ranking model.
 
-An analysis made after both tests suggests why. **We found no evidence that the agent knew when to look.** In both tests, its rule was not measurably better than random reading at finding the decisions that looking would change. Its advantage over always looking came mostly from leaving cases alone. Much of the change after looking also appeared when the model was asked the same question twice. What did help was reading the record. With a wider list of attacks, the agent again beat the ranking model, by 17.4 points (8.7 to 26.8), and also on 31 attacks that no test had used. A forward test, fixed in advance on cases nobody has seen, will check both findings.
+In a first test, on 43,307 vulnerabilities published after the language model's knowledge cutoff, the agent that looks only when needed found 63.3% of later attacks with a 5% budget. The ranking model found 46.7%, and an agent that always looks 53.3%. A second test, on vendor web pages as they stood on the first day, did not show that reading them helps.
+
+A third test looked back over two years. We used a language model published in September 2024, which can't know later attacks, and published its answers before opening the outcomes. **Looking further made the order worse** (−0.035 AUC, −0.072 to −0.000, on 189 attacks, and −0.057, −0.089 to −0.025, on a wider list of 259).
+
+We found no evidence that the agent knows when to look: its choices were not measurably better than random. What helped was reading the record itself, but the gain depends on the model and the period. Over both periods of the tested agent it caught 65 of 83 attacks it could reach, against 55 for the ranking model. It was not shown for the older model.
 
 ## 1. Question
 
@@ -83,9 +87,27 @@ CVEs from 19 September to 12 December 2026, a period not used before. We took ev
 - 4 pages already spoke of attacks, and all 4 cases were attacked later. Without them the difference is +0.037 (−0.012 to +0.104).
 - 15 of 580 quotes were not exact and were not counted.
 
+### 5.3 The past test: two years, outcomes hidden
+
+To test on far more attacks without waiting, we went back to January 2025. Two things could spoil such a test: a model that remembers the attack, and researchers who adjust after seeing the answer. We prevented the first by using Qwen2.5-14B-Instruct, whose files were last changed on 20 September 2024. We prevented the second by publishing the answers before the scoring code could read any outcome. The cases are every later attack in the studied group and 600 others. In part B, gpt-6-luna read 1,038 cases from 19 September to 12 December 2026, after its own cutoff.
+
+| Change in AUC | CISA's list (main) | Wider list of section 6.7 |
+|---|---:|---:|
+| **2024 model, 189 and 259 attacks** | | |
+| Reading the record, minus the ranking model alone | +0.011 (−0.031 to +0.059) | +0.026 (−0.015 to +0.072) |
+| Looking when needed, minus asking twice | −0.011 (−0.031 to +0.006) | −0.023 (−0.040 to −0.006) |
+| Always looking, minus never | −0.035 (−0.072 to −0.000) | −0.057 (−0.089 to −0.025) |
+| **gpt-6-luna, 38 and 42 attacks** | | |
+| Reading the record, minus the ranking model alone | +0.045 (−0.011 to +0.112) | +0.078 (+0.010 to +0.157) |
+
+- **Looking further made the order worse**, as in test 1, but now with another model, over two years and on many more attacks. On CISA's list the interval only just excludes zero, and outside the period of test 1 it includes zero (−0.020, −0.053 to +0.014). On the wider list it is clear in both cases.
+- **Reading the record was not shown to help the older model.** For gpt-6-luna it was shown on the wider list, not on CISA's list alone.
+- **Both rules for choosing where to look failed.** The older model gives high risks, so the rule fixed in advance made it look at 97.2% of the cases. This part therefore says little about choosing.
+- **Both periods of gpt-6-luna together,** put together afterwards: 65 of 83 attacks in the studied groups were inside the budget, against 55 for the ranking model (+12.0 points, +3.5 to +21.2). Most of that gain comes from test 1.
+
 ## 6. Analysis after the tests: does the agent know when to look?
 
-In both tests, every case was answered with and without looking. So we know whether looking would have changed the decision, even where the agent would not have looked. A decision *changed* if the case moved into or out of the top third of the final order, the part that fits the budget. The definitions were written and published before this analysis, but after both test results were known.
+This section covers tests 1 and 2. Every case there was answered with and without looking. So we know whether looking would have changed the decision, even where the agent would not have looked. A decision *changed* if the case moved into or out of the top third of the final order, the part that fits the budget. The definitions were written and published before this analysis, but after both test results were known.
 
 ### 6.1 The look rule was not shown to beat random reading
 
@@ -130,21 +152,11 @@ In test 2 the model answered about the same record twice, in two answer forms, w
 
 The attack rate rises with the first risk (AUC 0.842, 0.786 to 0.910). As probabilities the numbers are far too high: 27.1% on average, against a real rate of 0.69%. The average gap is 26.4% (19.9 to 30.0). We had told the model to use the whole range, so this was expected.
 
-| First risk | Cases | Attacked later | Attack rate | 95% interval |
-|---|---:|---:|---:|---:|
-| 0–4 | 711 | 0 | 0.00% | 0 to 0.5 |
-| 5–9 | 987 | 2 | 0.20% | 0.00 to 0.52 |
-| 10–19 | 3,293 | 6 | 0.18% | 0.05 to 0.46 |
-| 20–39 | 256 | 2 | 0.78% | 0.00 to 4.94 |
-| 40–59 | 1 | 0 | 0.00% | 0 to 97.5 |
-| 60–79 | 769 | 13 | 1.69% | 0.77 to 3.92 |
-| 80–100 | 489 | 22 | 4.50% | 1.73 to 16.53 |
-
 ### 6.6 A better place to look?
 
 A look can only change a decision if the case is near the edge of the budget. The rule looks at the highest risks instead. Of the cases it reads, 80.6% in test 1 and 73.0% in test 2 are inside the budget already. Reading the same number of cases closest to the edge found changed decisions far more often: precision 36.8% (34.2 to 41.5) in test 1 and 43.2% (25.0 to 58.3) in test 2.
 
-This is partly built in, because cases near the edge also change through noise. It does not show that the decisions get better. We therefore treat it as an idea for the forward test, not as a result.
+This is partly built in, because cases near the edge also change through noise. It does not show that the decisions get better. The past test tried this rule and it did not help, but that model looked almost everywhere, so the idea is still open.
 
 ### 6.7 The agent's gain holds with a wider list of attacks
 
@@ -152,7 +164,6 @@ CISA's list is not the only record of attacks. We scored test 1 again, unchanged
 
 | Method, 5% budget | Wider list, 86 attacks | New attacks only, 31 |
 |---|---:|---:|
-| EPSS, first forecast | 27.9% (16.5 to 39.8) | 32.3% (16.1 to 50.0) |
 | CVSS | 42.1% (31.0 to 53.3) | 32.3% (17.3 to 50.5) |
 | Ranking model alone | 36.0% (25.3 to 48.1) | 12.9% (3.2 to 25.0) |
 | Agent, never looks | 52.3% (40.0 to 64.7) | 35.5% (19.4 to 51.6) |
@@ -163,15 +174,15 @@ CISA's list is not the only record of attacks. We scored test 1 again, unchanged
 - **On the new attacks the agent is not shown to beat CVSS or EPSS.** The ranking model is weak there, probably because it learned from CISA's list.
 - A honeypot sees attempts, not victims, so these reports are weaker evidence.
 
-## 7. Forward test (results pending)
+## 7. A further test on the future
 
-The rules were published on 22 December 2026, before we had looked at any outcome.
+The conclusions above do not depend on this test. Its rules were published on 22 December 2026, before we had looked at any outcome.
 
 - **Cases.** CVEs published from 19 December 2026 to 31 January 2027, with vendor pages saved by the end of the next day. Every later attack in the studied group and 300 others. A day without saved pages is left out and named. 20 December is already missing.
 - **Outcome.** Added to CISA's list at least 2 days after publication, as of 1 March 2027.
 - **Main measure.** AUC when looking when needed, minus never looking. Success needs an interval wholly above zero and at least 10 attacks.
-- **A flaw we removed.** On made-up data, looking when needed beat never looking even when the page said nothing, because the model answered twice and the answers were averaged. Now both sides answer twice whenever the rule says to look, and only the page differs. Test 1 did not separate the two, so its one extra attack may have this cause.
-- **Second question.** Does reading the record beat the ranking model alone, with the wider list of section 6.7? It has its own success rule. If the effect is as large as in test 1, the chance of success is about three in four.
+- **A flaw we removed.** On made-up data, looking when needed beat never looking even when the page said nothing, because two answers were averaged. In this test and the past test, both sides answer twice. Test 1 did not separate the two.
+- **Second question.** Does reading the record beat the ranking model alone, with the wider list of section 6.7? It has its own success rule. If the effect is as large as in test 1, the chance of success is about three in four. The past test suggests a smaller effect, so the real chance is probably lower.
 - **Second measures.** Against always looking, the ranking model alone and CVSS, and the edge rule of section 6.6.
 - **What it can show.** We expect 20 to 27 attacks. With 20, always looking must add about 0.058 AUC to be detected, twice what test 2 showed. The main measure will probably show nothing: in test 2 the same comparison gave exactly 0, because the rule reads cases that are already near the top.
 
@@ -179,9 +190,9 @@ The code was tested on made-up data, checks each page against its published fing
 
 ## 8. Limits
 
-- **Few attacks.** 60 and 14 attacked cases give wide intervals. Absence of proof here is not proof of absence.
+- **Few attacks.** Tests 1 and 2 had 60 and 14 attacked cases, so their intervals are wide. The past test had more, but uses only a sample of the other cases.
 - **No list of attacks is complete.** Section 6.7 uses four, but some attacks are never reported, and some are reported late.
-- **One small model, one prompt.** A larger model might judge its own information better.
+- **Two models, one prompt.** A larger model might judge its own information better or use evidence better.
 - **The knowledge cutoff is the provider's statement.** We can't check it.
 - **The top third stands for the decision.** Another budget would move the edge.
 - **Test 1 compared slightly different answer forms**, so part of its changes comes from the form.
@@ -190,11 +201,13 @@ The code was tested on made-up data, checks each page against its published fing
 
 ## 9. Conclusion
 
-An agent that looks only when needed beat one that always looks. It is tempting to conclude that it knew when to look. Our analysis does not support this. Its choices were not measurably better than random, the extra evidence pushed attacked cases down, and a good part of the changes was noise. The useful part was reading the record well and then leaving most cases alone, and that gain held on attacks from other sources. The forward test will check this on cases nobody has seen. Whether first-day vendor pages help is still open.
+More information did not make this agent better. Extra evidence made its order worse in two tests, with two models, over two years of real attacks, and vendor pages were not shown to help. We found no evidence that the agent knows when it needs more: the version that looks only when needed did well mainly because it left most cases alone.
+
+What did help was reading the first-day record. Over its two periods together, the tested agent caught more attacks than the ranking model. But the gain was large in the first period and small in the second, and it was not shown for an older open model. For a security team, the practical advice is modest: let a current model read the record, do not assume that more evidence helps, and measure it on attacks that came later.
 
 ## Reproducing this paper
 
-`./paper/build.sh` recomputes every measured result, table and chart from files in the repository, and `./paper/build.sh --check` fails if anything differs. It makes no AI calls. Both tests together with development and daily use cost $0.85 in total. Code, rules and dated predictions: [github.com/HXRIkumar/knowing-when-to-look](https://github.com/HXRIkumar/knowing-when-to-look).
+`./paper/build.sh` recomputes every measured result, table and chart from files in the repository, and `./paper/build.sh --check` fails if anything differs. It makes no AI calls. All tests together with development and daily use cost $0.88 in total. Code, rules and dated predictions: [github.com/HXRIkumar/knowing-when-to-look](https://github.com/HXRIkumar/knowing-when-to-look).
 
 ## References
 

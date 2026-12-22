@@ -1,9 +1,9 @@
 """Rebuild every number, table and chart of the paper from the files in this repository.   ./paper/build.sh
-Writes PAPER.md, Knowing-When-to-Look.pdf and agent/{SUFFICIENCY,WIDER}_RESULTS.md from the templates in src/. `--check` changes nothing and fails if anything differs."""
+Writes PAPER.md, Knowing-When-to-Look.pdf and agent/{SUFFICIENCY,WIDER,PAST}_RESULTS.md from the templates in src/. `--check` changes nothing and fails if anything differs."""
 import contextlib, io, json, pathlib, re, shutil, subprocess, sys, tempfile
 import numpy as np, pandas as pd
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; AG = ROOT / 'agent'; sys.path[:0] = [str(AG)]
-import sufficiency as F, forward_test as T, wider as W
+import sufficiency as F, forward_test as T, wider as W, past as Y
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'; K = 4000
 
 def picked(P, x, b=.05):
@@ -43,6 +43,11 @@ def numbers():
     n['t2'] = dict(cases=len(B), attacked=int(y.sum()), companies=int(B.v[y].nunique()), model=b.auc(y, B.model), llm_never=b.auc(y, B.never), llm_always=b.auc(y, B.always), never=b.auc(y, w), always=b.auc(y, z), gain=b.auc_gain(y, z, w), llm_gain=b.auc_gain(y, B.always, B.never), caught=dict(model=c(B.model), never=c(w), always=c(z)),
         unproven=int(((a.y == 1) & a.with_page.isna()).sum()), spoken=int((~calm).sum()), spoken_attacked=int(B.y[~calm].sum()), gain_calm=be.auc_gain(e.y == 1, z[calm].reset_index(drop=True), w[calm].reset_index(drop=True)), quotes=int(r.n_quotes.sum()), bad=int(r.bad_quotes.sum()))
     main = f"{n['t2']['gain'][0]:+.3f} ({n['t2']['gain'][1]:+.3f} to {n['t2']['gain'][2]:+.3f})"; assert main in (AG / 'results/advisory.txt').read_text(), f'test 2 no longer gives the published result: {main}'
+    # The past test, and both periods of gpt-6-luna together (put together afterwards): share of the studied attacks caught
+    n['past'] = Y.score(); n['luna'] = {}; o = pd.read_csv(Y.OUTCOMES)
+    for name, Q in (('cisa', P), ('wide', X)):
+        a = Q[(Q.y == 1) & Q.pool]; o2 = pd.read_csv(AG / 'results/past-B-cases.csv')[['cve']].merge(o, on='cve', how='left'); e = Y.frame('B', name, o2); one = pd.Series('all', e.index); up = lambda s: F.above_others(e, s).astype(float); e['m'], e['f'] = up(F.place(e.model, one)), up(F.place(e.model, one) + F.place(e['first'], one)); e = e[e.y == 1]
+        U = pd.DataFrame(dict(v=[*a.v, *e.v], y=1, m=[*a['@lr'], *e.m], f=[*a['@never'], *e.f])); n['luna'][name] = dict(attacked=len(U), model=float(U.m.sum()), agent=float(U.f.sum()), share_model=recall(U, 'm'), share_agent=recall(U, 'f'), gain=recall(U, 'f', 'm'), test1=[float(a['@lr'].sum()), float(a['@never'].sum()), len(a)], later=[float(e.m.sum()), float(e.f.sum()), len(e)])
     # After the tests, and the plan for the forward test
     n['s'] = F.main(); n['s']['inside'] = {}
     for t, d in zip(('test1', 'test2'), F.load()): d = d.reset_index(drop=True); d['k'] = np.ceil(d.groupby('week').cve.transform('size') / 3); n['s']['inside'][t] = 100 * float(F.top(d, d.never)[d['first'] >= F.LOOK].mean())
@@ -79,7 +84,7 @@ def pdf(md, to):
 
 if __name__ == '__main__':
     N = numbers(); N['bands'] = bands_table(N); out = {HERE / 'figures/risk.svg': chart(N), HERE / 'numbers.json': json.dumps({k: v for k, v in N.items() if k != 'bands'}, indent=1, ensure_ascii=False)}
-    for t, to in (('PAPER.md', HERE / 'PAPER.md'), ('SUFFICIENCY_RESULTS.md', AG / 'SUFFICIENCY_RESULTS.md'), ('WIDER_RESULTS.md', AG / 'WIDER_RESULTS.md')):
+    for t, to in (('PAPER.md', HERE / 'PAPER.md'), ('SUFFICIENCY_RESULTS.md', AG / 'SUFFICIENCY_RESULTS.md'), ('WIDER_RESULTS.md', AG / 'WIDER_RESULTS.md'), ('PAST_RESULTS.md', AG / 'PAST_RESULTS.md')):
         if (HERE / 'src' / t).exists(): out[to] = fill((HERE / 'src' / t).read_text(), N)
     if '--check' in sys.argv:
         bad = [str(f.relative_to(ROOT)) for f, x in out.items() if not f.exists() or f.read_text() != x]; print('Different: ' + ', '.join(bad) if bad else f'All {len(out)} files match the data.'); sys.exit(bool(bad))

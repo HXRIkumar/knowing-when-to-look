@@ -69,5 +69,6 @@ They can't turn a failed main measure into a success.
 
 ## Changes
 
+- 22 December 2026, later the same day: the [past test](PAST_RESULTS.md) has answered these questions in part. The gain from reading was smaller there than in test 1, so the chance of success given above is probably too high. No rule changed.
 - 22 December 2026, same day: **added the second question.** The main measure will probably show nothing, and a [check with a wider list of attacks](WIDER_RESULTS.md) supported the agent's reading of the record. We had not looked at any outcome of the forward cases. The main measure is unchanged.
 - 22 December 2026, same day: two sentences made more exact (what we knew when writing, and where the look rule reads). No rule changed.

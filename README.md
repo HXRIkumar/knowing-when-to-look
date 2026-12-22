@@ -32,7 +32,15 @@ About 400 new weaknesses are published every day and attackers use roughly 1 in 
 
 **The gain holds on attacks from other sources.** Counting attacks reported by ENISA, Shadowserver or CIRCL as well (86 instead of 60), the agent beats the ranking model by 17.4 points (8.7 to 26.8). On the 31 attacks no test had used, it leads by 22.6 (9.7 to 35.7), but is not shown to beat CVSS or EPSS there. [Results](agent/WIDER_RESULTS.md), [rules](agent/WIDER_RULES.md).
 
-**Next: a test on the future.** The [rules and code](agent/FORWARD_RULES.md) for vulnerabilities published from 19 December 2026 to 31 January 2027 are fixed. It runs once, after 1 March 2027.
+**A test on two years of the past, with the outcomes hidden.** We used an open model published in September 2024, which can't know later attacks, and put its answers on GitHub before opening the outcomes.
+
+- **Looking further made the order worse:** −0.035 AUC (−0.072 to −0.000) on 189 attacks, and −0.057 (−0.089 to −0.025) on a wider list of 259.
+- Reading the record was not shown to help that older model (+0.011, −0.031 to +0.059).
+- For the tested agent, on 1,038 newer cases, it was shown on the wider list (+0.078, +0.010 to +0.157) but not on CISA's list alone (+0.045, −0.011 to +0.112).
+- Over both of its periods, the agent caught 65 of 83 attacks it could reach, the ranking model 55. Most of that gain comes from the first period.
+- [Results](agent/PAST_RESULTS.md), [rules](agent/PAST_RULES.md), [public run](https://github.com/HXRIkumar/knowing-when-to-look/actions/runs/50944928557).
+
+**Also planned: a test on the future.** The [rules and code](agent/FORWARD_RULES.md) for vulnerabilities published from 19 December 2026 to 31 January 2027 are fixed. It runs once, after 1 March 2027.
 
 **Ranking alone.** 116,709 weaknesses from January 2025 to September 2026, 191 attacked later: EPSS 25.7%, CVSS 39.1%, our model 57.1% (48.1 to 66.0).
 
@@ -46,7 +54,7 @@ About 400 new weaknesses are published every day and attackers use roughly 1 in 
 - The LLM is tested only on weaknesses published after its knowledge cutoff.
 - The agent's evidence tools return only what was known on the decision day. Tests check this.
 - In tests, a vendor page counts only if we can prove what it said on day one. One Siemens page got a note about active attacks four days later.
-- Rules are written before results: [pilot](pilot/PILOT_RULES.md), [models](models/MODEL_RULES.md), [agent](agent/AGENT_RULES.md), [vendor pages](agent/ADVISORY_RULES.md), [sufficiency analysis](agent/SUFFICIENCY_RULES.md), [forward test](agent/FORWARD_RULES.md).
+- Rules are written before results: [pilot](pilot/PILOT_RULES.md), [models](models/MODEL_RULES.md), [agent](agent/AGENT_RULES.md), [vendor pages](agent/ADVISORY_RULES.md), [sufficiency analysis](agent/SUFFICIENCY_RULES.md), [past test](agent/PAST_RULES.md), [forward test](agent/FORWARD_RULES.md).
 
 ## Run it
 
