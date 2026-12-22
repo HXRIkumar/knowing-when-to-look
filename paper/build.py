@@ -38,14 +38,15 @@ def numbers():
         unproven=int(((a.y == 1) & a.with_page.isna()).sum()), spoken=int((~calm).sum()), spoken_attacked=int(B.y[~calm].sum()), gain_calm=be.auc_gain(e.y == 1, z[calm].reset_index(drop=True), w[calm].reset_index(drop=True)), quotes=int(r.n_quotes.sum()), bad=int(r.bad_quotes.sum()))
     main = f"{n['t2']['gain'][0]:+.3f} ({n['t2']['gain'][1]:+.3f} to {n['t2']['gain'][2]:+.3f})"; assert main in (AG / 'results/advisory.txt').read_text(), f'test 2 no longer gives the published result: {main}'
     # After the tests, and the plan for the forward test
-    n['s'] = F.main()
+    n['s'] = F.main(); n['s']['inside'] = {}
+    for t, d in zip(('test1', 'test2'), F.load()): d = d.reset_index(drop=True); d['k'] = np.ceil(d.groupby('week').cve.transform('size') / 3); n['s']['inside'][t] = 100 * float(F.top(d, d.never)[d['first'] >= F.LOOK].mean())
     with contextlib.redirect_stdout(io.StringIO()): T.power()
     n['fwd'] = json.loads((AG / 'results/forward-power.json').read_text()); n['cost'] = sum(json.loads(l)['usage']['cost_usd'] for f in ('assess', 'reassess') for l in open(AG / f'recordings/{f}.jsonl')); return json.loads(json.dumps(n))
 
 class Dot(dict): __getattr__ = dict.__getitem__
 dot = lambda x: Dot({k: dot(v) for k, v in x.items()}) if isinstance(x, dict) else [dot(v) for v in x] if isinstance(x, list) else x
 neg = lambda t: t.replace('-', '−')
-FMT = dict(i=lambda x: f'{x:,.0f}', p=lambda x: f'{x:.1f}%', p100=lambda x: f'{100 * x:.1f}%', a=lambda x: f'{x:.3f}', d2=lambda x: neg(f'{x:.2f}'), g=lambda x: f'{x:g}', pt=lambda x: neg(f'{x:+.1f}'), da=lambda x: neg(f'{x:+.3f}'),
+FMT = dict(i=lambda x: f'{x:,.0f}', p=lambda x: f'{x:.1f}%', p100=lambda x: f'{100 * x:.1f}%', a=lambda x: f'{x:.3f}', d1=lambda x: f'{x:.1f}', d2=lambda x: neg(f'{x:.2f}'), g=lambda x: f'{x:g}', pt=lambda x: neg(f'{x:+.1f}'), da=lambda x: neg(f'{x:+.3f}'),
     ci=lambda x: f'{x[1]:.1f} to {x[2]:.1f}', ci100=lambda x: f'{100 * x[1]:.1f} to {100 * x[2]:.1f}', cia=lambda x: f'{x[1]:.3f} to {x[2]:.3f}', cipt=lambda x: neg(f'{x[1]:+.1f} to {x[2]:+.1f}'), cida=lambda x: neg(f'{x[1]:+.3f} to {x[2]:+.3f}'), ci1=lambda x: neg(f'{100 * x[1]:+.1f} to {100 * x[2]:+.1f}'))
 def fill(text, N):
     def one(m): e, _, f = m[1].partition('|'); v = eval(e, {'__builtins__': {'len': len, 'round': round}}, dot(N)); return FMT[f.strip()](v) if f else str(v)

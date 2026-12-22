@@ -4,7 +4,7 @@
 
 About 400 new weaknesses are published every day and attackers use roughly 1 in 600. This project ranks them on their first day, using only what was public that day, and tests the ranking against attacks confirmed later by CISA.
 
-[Open the live page](https://hxrikumar.github.io/knowing-when-to-look/) · [Agent test rules](agent/AGENT_RULES.md) · [Model comparison rules](models/MODEL_RULES.md)
+[Open the live page](https://hxrikumar.github.io/knowing-when-to-look/) · [Read the paper draft](paper/PAPER.md) · [Agent test rules](agent/AGENT_RULES.md) · [Model comparison rules](models/MODEL_RULES.md)
 
 ![How the system works](docs/architecture.svg)
 
@@ -28,6 +28,10 @@ About 400 new weaknesses are published every day and attackers use roughly 1 in 
 
 **Reading the vendor's page.** On 290 newer cases, 14 of them attacked later, adding the vendor's own page raised the AUC from 0.863 to 0.891. The interval of the difference includes zero (−0.007 to +0.080), so this is [not proof that it helps](agent/ADVISORY_RESULTS.md). The agent now saves these pages every day, so a larger test is possible.
 
+**Does the agent know when to look? Not shown.** In [an analysis made after both tests](agent/SUFFICIENCY_RESULTS.md), its rule was not measurably better than random reading at finding the decisions that looking would change (precision 14.2% against 12.9%, and 16.2% against 13.1%). Looking when needed beat always looking mostly by leaving cases alone.
+
+**Next: a test on the future.** The [rules and code](agent/FORWARD_RULES.md) for vulnerabilities published from 19 December 2026 to 31 January 2027 are fixed. It runs once, after 1 March 2027.
+
 **Ranking alone.** 116,709 weaknesses from January 2025 to September 2026, 191 attacked later: EPSS 25.7%, CVSS 39.1%, our model 57.1% (48.1 to 66.0).
 
 **Bigger ranking models did worse.** On 2025 data, used to choose, logistic regression found 59.8%, embeddings 47.4%, boosted trees 42.3% and a fine-tuned security language model 27.3%. The order held on 2026 data: [all.txt](models/results/all.txt).
@@ -40,7 +44,7 @@ About 400 new weaknesses are published every day and attackers use roughly 1 in 
 - The LLM is tested only on weaknesses published after its knowledge cutoff.
 - The agent's evidence tools return only what was known on the decision day. Tests check this.
 - In tests, a vendor page counts only if we can prove what it said on day one. One Siemens page got a note about active attacks four days later.
-- Rules are written before results: [pilot](pilot/PILOT_RULES.md), [models](models/MODEL_RULES.md), [agent](agent/AGENT_RULES.md), [vendor pages](agent/ADVISORY_RULES.md).
+- Rules are written before results: [pilot](pilot/PILOT_RULES.md), [models](models/MODEL_RULES.md), [agent](agent/AGENT_RULES.md), [vendor pages](agent/ADVISORY_RULES.md), [sufficiency analysis](agent/SUFFICIENCY_RULES.md), [forward test](agent/FORWARD_RULES.md).
 
 ## Run it
 
@@ -61,12 +65,28 @@ python -m venv .venv && .venv/bin/pip install -r live/requirements.txt -r agent/
 .venv/bin/python agent/read.py 2026-12-19   # only works on the day after
 ```
 
+Rebuild every number, table and chart in the paper, or check that they match. No AI calls:
+
+```bash
+./paper/build.sh
+./paper/build.sh --check
+```
+
+Save the vendor pages every day at 06:00 (macOS), see missed days, or stop:
+
+```bash
+./live/schedule.sh install
+./live/schedule.sh status
+./live/schedule.sh remove
+```
+
 ## What is in the repository
 
 | Folder | Contents |
 |---|---|
 | `live/` | Daily download, scoring, dated prediction ledger and the review page |
 | `agent/` | The evidence agent, its tests and its evaluation |
+| `paper/` | The paper draft, its data and the command that rebuilds it |
 | `models/` | Comparison of stronger ranking models |
 | `pilot/` | The first study, with its rules and raw results |
 

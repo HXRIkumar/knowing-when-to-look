@@ -1,6 +1,6 @@
 # Does the agent know when its information is enough?
 
-**Not shown.** The agent's look rule was no better than picking cases at random. Computed on 22 December 2026 under [SUFFICIENCY_RULES.md](SUFFICIENCY_RULES.md), from answers already recorded. No new AI calls.
+**Not shown.** The agent's look rule was not measurably better than picking cases at random. Computed on 22 December 2026 under [SUFFICIENCY_RULES.md](SUFFICIENCY_RULES.md), from answers already recorded. No new AI calls.
 
 **This analysis was done after the tests.** It explains them. It proves nothing new, and only the [forward test](FORWARD_RULES.md) can.
 
@@ -64,7 +64,7 @@ The one extra attack in test 1 may not come from the evidence. The rule also ave
 
 ## What this means
 
-The advantage of looking when needed over always looking came from **leaving most cases alone**, not from knowing which ones to look at. Never looking also beat always looking in test 1.
+The advantage of looking when needed over always looking came mostly from **leaving cases alone**. We found no evidence that the agent knew which ones to look at. Never looking also beat always looking in test 1.
 
 ## Note on the intervals
 

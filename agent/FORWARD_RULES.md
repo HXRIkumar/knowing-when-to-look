@@ -1,6 +1,6 @@
 # Rules for the forward test
 
-Written on 22 December 2026, before the outcome of any case in it was known. The test is run once, after 1 March 2027.
+Written on 22 December 2026, before we had looked at the outcome of any case in it. Our copy of CISA's list was from 20 December, when no case could count yet. The test is run once, after 1 March 2027.
 
 **Question.** On vulnerabilities published after everything here was built, does reading the vendor's page help the agent when it reads only where it decides to?
 
@@ -46,7 +46,7 @@ They can't turn a failed main measure into a success.
 | Always minus never | 0.058 | +0.028 |
 | Looking when needed minus the model alone | 0.112 | +0.014 |
 
-- **The main measure will probably show nothing.** The look rule reads cases that are already near the top, where a new risk rarely changes the order. In the vendor page test the effect was exactly zero, so the 0.001 rests on almost no variation and should not be trusted.
+- **The main measure will probably show nothing.** The look rule reads cases that are mostly in the top third already, where a new risk rarely changes the order. In the vendor page test the effect was exactly zero, so the 0.001 rests on almost no variation and should not be trusted.
 - **Always minus never** is only detectable if the true effect is about twice what we saw.
 
 ## Running it
@@ -58,4 +58,4 @@ They can't turn a failed main measure into a success.
 
 ## Changes
 
-None.
+- 22 December 2026, same day: two sentences made more exact (what we knew when writing, and where the look rule reads). No rule changed.
