@@ -1,0 +1,68 @@
+locked on GitHub: {'A': '6a8f0ed 2026-12-22T08:13:07+05:30', 'B': '7966e63 2026-12-22T06:54:57+05:30'}
+
+A cisa: 789 cases, 189 attacked, 107 companies
+   ranking model alone                        AUC 0.766 (0.717 to 0.812)  top third 137.0
+   reads the record                           AUC 0.777 (0.713 to 0.843)  top third 135.0
+   CVSS                                       AUC 0.693 (0.635 to 0.740)  top third 121.4
+   EPSS, first forecast                       AUC 0.528 (0.466 to 0.587)  top third 71.0
+   never looks                                AUC 0.777 (0.725 to 0.833)  top third 140.0
+   always looks                               AUC 0.741 (0.676 to 0.803)  top third 128.0
+   when needed                                AUC 0.768 (0.701 to 0.833)  top third 136.0
+   when needed, asked again without evidence  AUC 0.779 (0.718 to 0.844)  top third 135.0
+   near the edge                              AUC 0.741 (0.676 to 0.803)  top third 128.0
+   A1 +0.011 (-0.031 to +0.059)
+   A2 -0.011 (-0.031 to +0.006)
+   A3 -0.036 (-0.072 to -0.000)
+   always -0.035 (-0.072 to -0.000)
+   not_spoken {'A1': '+0.007 (-0.037 to +0.060)', 'A2': '-0.009 (-0.029 to +0.010)', 'A3': '-0.034 (-0.073 to +0.006)'} 168
+   not_test1 {'A1': '+0.005 (-0.031 to +0.045)', 'A2': '-0.002 (-0.019 to +0.014)', 'A3': '-0.021 (-0.054 to +0.013)'} 144
+   2025 first half 43 A1 +0.033 (-0.020 to +0.093)
+   2025 second half 36 A1 +0.012 (-0.050 to +0.073)
+   2026 first half 47 A1 +0.024 (-0.044 to +0.107)
+   2026 second half 63 A1 +0.017 (-0.051 to +0.094)
+   changed 128 noise 54 attacked in/out 16 23 | look rule precision [0.167, 0.137, 0.198] random 0.162 | edge [0.167, 0.137, 0.198]
+
+B cisa: 1038 cases, 38 attacked, 33 companies
+   ranking model alone                        AUC 0.722 (0.604 to 0.819)  top third 27.0
+   reads the record                           AUC 0.767 (0.646 to 0.871)  top third 28.0
+   CVSS                                       AUC 0.718 (0.607 to 0.822)  top third 26.0
+   EPSS, first forecast                       AUC 0.672 (0.566 to 0.782)  top third 23.0
+   A1 +0.045 (-0.011 to +0.112)
+   not_spoken {'A1': '+0.033 (-0.034 to +0.116)'} 31
+
+A wide: 859 cases, 259 attacked, 158 companies
+   ranking model alone                        AUC 0.739 (0.694 to 0.786)  top third 178.0
+   reads the record                           AUC 0.765 (0.702 to 0.832)  top third 183.0
+   CVSS                                       AUC 0.710 (0.654 to 0.754)  top third 169.5
+   EPSS, first forecast                       AUC 0.536 (0.482 to 0.589)  top third 100.0
+   never looks                                AUC 0.766 (0.716 to 0.819)  top third 191.0
+   always looks                               AUC 0.708 (0.647 to 0.773)  top third 163.0
+   when needed                                AUC 0.746 (0.679 to 0.814)  top third 179.0
+   when needed, asked again without evidence  AUC 0.769 (0.708 to 0.833)  top third 183.0
+   near the edge                              AUC 0.708 (0.645 to 0.772)  top third 163.0
+   A1 +0.026 (-0.015 to +0.072)
+   A2 -0.023 (-0.040 to -0.006)
+   A3 -0.058 (-0.090 to -0.026)
+   always -0.057 (-0.089 to -0.025)
+   not_spoken {'A1': '+0.025 (-0.022 to +0.075)', 'A2': '-0.022 (-0.040 to -0.005)', 'A3': '-0.059 (-0.093 to -0.024)'} 236
+   not_test1 {'A1': '+0.024 (-0.011 to +0.062)', 'A2': '-0.019 (-0.034 to -0.003)', 'A3': '-0.054 (-0.083 to -0.023)'} 201
+   2025 first half 59 A1 +0.039 (-0.010 to +0.091)
+   2025 second half 63 A1 +0.019 (-0.026 to +0.066)
+   2026 first half 61 A1 +0.047 (-0.022 to +0.125)
+   2026 second half 76 A1 +0.045 (-0.015 to +0.113)
+   changed 144 noise 58 attacked in/out 22 36 | look rule precision [0.172, 0.144, 0.2] random 0.168 | edge [0.172, 0.144, 0.201]
+
+B wide: 1042 cases, 42 attacked, 37 companies
+   ranking model alone                        AUC 0.696 (0.590 to 0.796)  top third 28.0
+   reads the record                           AUC 0.774 (0.671 to 0.873)  top third 31.0
+   CVSS                                       AUC 0.733 (0.629 to 0.823)  top third 28.0
+   EPSS, first forecast                       AUC 0.691 (0.585 to 0.789)  top third 26.0
+   A1 +0.078 (+0.010 to +0.157)
+   not_spoken {'A1': '+0.074 (-0.006 to +0.166)'} 35
+
+B unseen: 972 cases, 8 attacked, 6 companies
+   ranking model alone                        AUC 0.571 (0.303 to 0.871)  top third 4.0
+   reads the record                           AUC 0.781 (0.643 to 0.931)  top third 5.0
+   CVSS                                       AUC 0.780 (0.636 to 0.930)  top third 5.0
+   EPSS, first forecast                       AUC 0.801 (0.639 to 0.920)  top third 6.0
+   A1 +0.210 (+0.025 to +0.377)
