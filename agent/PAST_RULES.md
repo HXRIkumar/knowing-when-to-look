@@ -6,15 +6,15 @@ Written on 22 December 2026, before any prediction in this test was made.
 
 **Two things could spoil this, and how each is prevented.**
 
-1. **The model remembers the attack.** The main model here is Qwen2.5-14B-Instruct (4-bit AWQ version). Its weight files were published on 18 September 2024 and have not changed since. It can't know anything about 2025 or 2026. This is stronger than a stated knowledge cutoff.
+1. **The model remembers the attack.** The main model here is Qwen2.5-7B-Instruct (4-bit version for Apple computers, `mlx-community/Qwen2.5-7B-Instruct-4bit`). Its weights were published on 18 September 2024. The later commit we use, of 6 November 2024, changed only a tokenizer setting. It can't know anything about 2025 or 2026. This is stronger than a stated knowledge cutoff.
 2. **We see the answer and adjust.** The cases go to the model without outcomes. The answers are pushed to GitHub, with their fingerprint, before the scoring code reads any outcome. Nothing is rerun with another prompt.
 
 ## Part A: two years, a model that can't know
 
 - **Period.** 1 January 2025 to 12 December 2026. Ranking scores come from models trained only on older cases, as in the earlier tests.
 - **Studied group.** The ranking model's top 15% of each week, as always.
-- **Cases.** Every later attack in the studied group, by CISA's list or by the wider list of [WIDER_RULES.md](WIDER_RULES.md), and 1,500 others drawn at random (seed 0). The file sent to the model has no outcome and is in random order.
-- **Three answers for each case,** with the prompt and answer forms of `graph.py`, unchanged, at temperature 0:
+- **Cases.** Every later attack in the studied group, by CISA's list or by the wider list of [WIDER_RULES.md](WIDER_RULES.md), and 600 others drawn at random (seed 0). The file sent to the model has no outcome and is in random order.
+- **Three answers for each case,** with the prompt and answer forms of `graph.py`, unchanged, at temperature 0. The forms are shown to the model as text. The risk is the first field of each form, so only the risk is generated:
   1. the first-day record (`first`),
   2. the record again, in the second answer form (`again`),
   3. the record with the four evidence tools as of that day (`evidence`).
@@ -51,3 +51,7 @@ A2 is the main question of the [forward test](FORWARD_RULES.md), with evidence t
 - Qwen2.5 is smaller and older than gpt-6-luna. If it fails A1, that may be the model and not the idea.
 - All attacks but only a sample of the others are used, so the results are orders (AUC), not real-world rates.
 - CISA's and other lists miss attacks.
+
+## Changes
+
+- 22 December 2026, same day, before any prediction: the planned 14-billion-parameter version needed a rented GPU, which was refused. We use the 7-billion version of the same release on a laptop instead, and 600 others instead of 1,500 to keep the run short. This makes A1 harder to pass, because the model is weaker.
