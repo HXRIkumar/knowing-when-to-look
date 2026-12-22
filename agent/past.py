@@ -12,7 +12,7 @@ from evidence import Evidence, load_kev, norm
 from guardrails import is_quoted
 from sufficiency import Boot, LOOK, OUT, above_others, halves, order, place, rule, top
 import wider as W
-KEEP = ROOT / 'live/data/study/past'; START, END, NEW, KEV = '2025-01-01', '2026-12-12', '2026-09-19', '2026-12-18'; OTHERS, OTHERS_B = 600, 1000
+KEEP = ROOT / 'live/data/study/past'; START, END, NEW, KEV = '2025-01-01', '2026-12-12', '2026-09-19', '2026-12-18'; OTHERS, OTHERS_B = 600, 1000; OUTCOMES = ROOT / 'paper/data/past-outcomes.csv'
 SPOKEN = r'in the wild|actively (?:being )?exploit|active exploitation|being exploited|(?:has|have|been|was|were) exploited|exploited in'
 
 def studied():
@@ -80,8 +80,11 @@ def compare(d):
     if 'evidence' in d: R |= dict(A2=g('when needed', 'when needed, asked again without evidence'), A3=g('near the edge', 'never looks'), always=g('always looks', 'never looks'))
     return R
 
-def score():
-    when = {p: locked(p) for p in 'AB'}; P = studied(); o = outcomes(P[P.pool]); R = dict(locked=when)
+def score(o=None):
+    R = dict(locked={p: locked(p) for p in 'AB'})
+    if o is None:                                          # the first time: open the outcomes and keep those of our cases, so anyone can repeat the scoring
+        P = studied(); o = outcomes(P[P.pool]); used = pd.concat([pd.read_csv(OUT / f'past-{p}-cases.csv').cve for p in 'AB']).unique(); o[o.cve.isin(used) & (o.cisa.notna() | o.wide.notna())].to_csv(OUTCOMES, index=False)
+    o = pd.concat([pd.read_csv(OUT / f'past-{p}-cases.csv')[['cve']] for p in 'AB']).drop_duplicates().merge(pd.read_csv(OUTCOMES), on='cve', how='left')
     for name in ('cisa', 'wide'):
         d = frame('A', name, o); half = d.day0.dt.year.astype(str) + np.where(d.day0.dt.month < 7, ' first half', ' second half'); R[f'A {name}'] = compare(d) | dict(parts={h: compare(d[half == h].drop(columns=['again', 'evidence'])) for h in sorted(half.unique())}, not_spoken=compare(d[~d.spoken]), not_test1=compare(d[(d.day0 < '2026-05-19') | (d.day0 > '2026-09-18')]))
         e = frame('B', name, o); R[f'B {name}'] = compare(e) | dict(not_spoken=compare(e[~e.spoken]))
