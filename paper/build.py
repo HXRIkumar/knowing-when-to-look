@@ -1,5 +1,5 @@
 """Rebuild every number, table and chart of the paper from the files in this repository.   ./paper/build.sh
-Writes PAPER.md, Knowing-When-to-Look.pdf and agent/SUFFICIENCY_RESULTS.md from the templates in src/. `--check` changes nothing and fails if anything differs."""
+Writes PAPER.md, Knowing-When-to-Look.pdf and agent/{SUFFICIENCY,WIDER}_RESULTS.md from the templates in src/. `--check` changes nothing and fails if anything differs."""
 import contextlib, io, json, pathlib, re, shutil, subprocess, sys, tempfile
 import numpy as np, pandas as pd
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; AG = ROOT / 'agent'; sys.path[:0] = [str(AG)]
@@ -69,7 +69,7 @@ def chart(N):
     for i, r in enumerate(B): x = L + 14 + i * (W - L - 20) / len(B); w = (W - L - 20) / len(B) - 28; lo, hi = (0, r['exact_upper']) if r['exact_upper'] else r['rate'][1:]; c = x + w / 2; s.append(f'<rect x="{x:.1f}" y="{Y(r["rate"][0]):.1f}" width="{w:.1f}" height="{base - Y(r["rate"][0]):.1f}" fill="#0f8a7b"/><path d="M{c:.1f} {Y(lo):.1f}V{Y(hi):.1f}M{c - 5:.1f} {Y(hi):.1f}h10" stroke="#14211f" stroke-width="1.4"/><text x="{c + 9:.1f}" y="{Y(r["rate"][0]) - 5:.1f}" font-weight="bold">{r["rate"][0]:.1f}%</text><text x="{c:.1f}" y="{base + 17}" text-anchor="middle">{r["band"]}</text><text x="{c:.1f}" y="{base + 32}" text-anchor="middle" fill="#566663" font-size="11">{r["attacked"]} of {r["cases"]:,}</text>')
     return ''.join(s) + f'<text x="{L}" y="{H - 1}" fill="#566663" font-size="11">First risk given by the agent. Below: cases attacked later, of all cases.</text></svg>\n'
 
-CSS = '@page{size:A4;margin:17mm 18mm}body{font:10.4pt/1.46 Helvetica,Arial,sans-serif;color:#1f2933;margin:0}h1{font-size:19pt;line-height:1.2;margin:0 0 4pt}h2{font-size:13pt;margin:15pt 0 4pt;color:#0b6b60;break-after:avoid}h3{font-size:10.8pt;margin:10pt 0 3pt;break-after:avoid}p{margin:0 0 6.5pt}ul,ol{margin:0 0 7pt;padding-left:16pt}li{margin-bottom:2.5pt}table{border-collapse:collapse;width:100%;margin:4pt 0 9pt;font-size:9.4pt;break-inside:avoid}td,th{text-align:left;padding:3.5pt 6pt;border-bottom:1px solid #dde3e8;vertical-align:top}th{border-bottom:1.5px solid #1f2933}img{width:86%;display:block;margin:4pt auto 6pt;break-inside:avoid}code{font-size:9.2pt}pre{background:#f3f6f5;padding:6pt 9pt}a{color:#0b6b60;text-decoration:none;overflow-wrap:anywhere}h2#references~ol{font-size:9pt}'
+CSS = '@page{size:A4;margin:17mm 18mm}body{font:10.4pt/1.46 Helvetica,Arial,sans-serif;color:#1f2933;margin:0}h1{font-size:19pt;line-height:1.2;margin:0 0 4pt}h2{font-size:13pt;margin:15pt 0 4pt;color:#0b6b60;break-after:avoid}h3{font-size:10.8pt;margin:10pt 0 3pt;break-after:avoid}p{margin:0 0 6.5pt}ul,ol{margin:0 0 7pt;padding-left:16pt}li{margin-bottom:2.5pt}table{border-collapse:collapse;width:100%;margin:4pt 0 9pt;font-size:9.4pt;break-inside:avoid}td,th{text-align:left;padding:3.5pt 6pt;border-bottom:1px solid #dde3e8;vertical-align:top}th{border-bottom:1.5px solid #1f2933}img{width:86%;display:block;margin:4pt auto 6pt;break-inside:avoid}code{font-size:9.2pt}pre{background:#f3f6f5;padding:6pt 9pt}a{color:#0b6b60;text-decoration:none;overflow-wrap:anywhere}h2#references~ol{font-size:8.3pt;line-height:1.35}'
 def pdf(md, to):
     import markdown
     html = markdown.markdown(md, extensions=['tables', 'fenced_code', 'toc']); html = re.sub(r'src="([^":]+)"', lambda m: f'src="{(HERE / m[1]).as_uri()}"', html)
@@ -79,7 +79,7 @@ def pdf(md, to):
 
 if __name__ == '__main__':
     N = numbers(); N['bands'] = bands_table(N); out = {HERE / 'figures/risk.svg': chart(N), HERE / 'numbers.json': json.dumps({k: v for k, v in N.items() if k != 'bands'}, indent=1, ensure_ascii=False)}
-    for t, to in (('PAPER.md', HERE / 'PAPER.md'), ('SUFFICIENCY_RESULTS.md', AG / 'SUFFICIENCY_RESULTS.md')):
+    for t, to in (('PAPER.md', HERE / 'PAPER.md'), ('SUFFICIENCY_RESULTS.md', AG / 'SUFFICIENCY_RESULTS.md'), ('WIDER_RESULTS.md', AG / 'WIDER_RESULTS.md')):
         if (HERE / 'src' / t).exists(): out[to] = fill((HERE / 'src' / t).read_text(), N)
     if '--check' in sys.argv:
         bad = [str(f.relative_to(ROOT)) for f, x in out.items() if not f.exists() or f.read_text() != x]; print('Different: ' + ', '.join(bad) if bad else f'All {len(out)} files match the data.'); sys.exit(bool(bad))

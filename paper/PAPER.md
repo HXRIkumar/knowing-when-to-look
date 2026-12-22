@@ -6,7 +6,7 @@
 
 When a software vulnerability becomes public, a security team must decide the same day whether it is urgent. We ask whether an AI agent knows when the public record is enough for that decision, and whether looking further helps only when the agent chooses to look. The agent re-orders the top 15% of a simple ranking model. We tested it on 43,307 vulnerabilities published after the language model's knowledge cutoff, 60 of them attacked later. With a 5% budget, the version that looks only when needed found 63.3% of the attacks, against 46.7% for the ranking model and 53.3% for the version that always looks. A second test, on vendor web pages as they stood on the first day, did not show that reading them helps (+0.028 AUC, −0.007 to +0.080).
 
-An analysis made after both tests suggests why. **We found no evidence that the agent knew when to look.** In both tests, its rule was not measurably better than random reading at finding the decisions that looking would change. Its advantage over always looking came mostly from leaving cases alone. Much of the change after looking also appeared when the model was asked the same question twice. We fixed a forward test in advance, on pages saved on the day, to check this on cases nobody has seen.
+An analysis made after both tests suggests why. **We found no evidence that the agent knew when to look.** In both tests, its rule was not measurably better than random reading at finding the decisions that looking would change. Its advantage over always looking came mostly from leaving cases alone. Much of the change after looking also appeared when the model was asked the same question twice. What did help was reading the record. With a wider list of attacks, the agent again beat the ranking model, by 17.4 points (8.7 to 26.8), and also on 31 attacks that no test had used. A forward test, fixed in advance on cases nobody has seen, will check both findings.
 
 ## 1. Question
 
@@ -146,6 +146,23 @@ A look can only change a decision if the case is near the edge of the budget. Th
 
 This is partly built in, because cases near the edge also change through noise. It does not show that the decisions get better. We therefore treat it as an idea for the forward test, not as a result.
 
+### 6.7 The agent's gain holds with a wider list of attacks
+
+CISA's list is not the only record of attacks. We scored test 1 again, unchanged, and also counted attacks reported by ENISA, the Shadowserver Foundation's honeypots or CIRCL [17]. The rules were published before this scoring. This gives 86 attacks, 31 of them never used before.
+
+| Method, 5% budget | Wider list, 86 attacks | New attacks only, 31 |
+|---|---:|---:|
+| EPSS, first forecast | 27.9% (16.5 to 39.8) | 32.3% (16.1 to 50.0) |
+| CVSS | 42.1% (31.0 to 53.3) | 32.3% (17.3 to 50.5) |
+| Ranking model alone | 36.0% (25.3 to 48.1) | 12.9% (3.2 to 25.0) |
+| Agent, never looks | 52.3% (40.0 to 64.7) | 35.5% (19.4 to 51.6) |
+| Agent, looks when needed | 53.5% (41.4 to 65.6) | 35.5% (19.4 to 51.6) |
+
+- **The agent still beats the ranking model**, by 17.4 points (8.7 to 26.8), and by 22.6 on the new attacks (9.7 to 35.7).
+- **Looking adds nothing measurable here either:** 1.2 points (0.0 to 3.9), and 0 on the new attacks.
+- **On the new attacks the agent is not shown to beat CVSS or EPSS.** The ranking model is weak there, probably because it learned from CISA's list.
+- A honeypot sees attempts, not victims, so these reports are weaker evidence.
+
 ## 7. Forward test (results pending)
 
 The rules were published on 22 December 2026, before we had looked at any outcome.
@@ -154,6 +171,7 @@ The rules were published on 22 December 2026, before we had looked at any outcom
 - **Outcome.** Added to CISA's list at least 2 days after publication, as of 1 March 2027.
 - **Main measure.** AUC when looking when needed, minus never looking. Success needs an interval wholly above zero and at least 10 attacks.
 - **A flaw we removed.** On made-up data, looking when needed beat never looking even when the page said nothing, because the model answered twice and the answers were averaged. Now both sides answer twice whenever the rule says to look, and only the page differs. Test 1 did not separate the two, so its one extra attack may have this cause.
+- **Second question.** Does reading the record beat the ranking model alone, with the wider list of section 6.7? It has its own success rule. If the effect is as large as in test 1, the chance of success is about three in four.
 - **Second measures.** Against always looking, the ranking model alone and CVSS, and the edge rule of section 6.6.
 - **What it can show.** We expect 20 to 27 attacks. With 20, always looking must add about 0.058 AUC to be detected, twice what test 2 showed. The main measure will probably show nothing: in test 2 the same comparison gave exactly 0, because the rule reads cases that are already near the top.
 
@@ -162,7 +180,7 @@ The code was tested on made-up data, checks each page against its published fing
 ## 8. Limits
 
 - **Few attacks.** 60 and 14 attacked cases give wide intervals. Absence of proof here is not proof of absence.
-- **CISA's list is incomplete.** Some attacks are never listed, and some are listed late.
+- **No list of attacks is complete.** Section 6.7 uses four, but some attacks are never reported, and some are reported late.
 - **One small model, one prompt.** A larger model might judge its own information better.
 - **The knowledge cutoff is the provider's statement.** We can't check it.
 - **The top third stands for the decision.** Another budget would move the edge.
@@ -172,7 +190,7 @@ The code was tested on made-up data, checks each page against its published fing
 
 ## 9. Conclusion
 
-An agent that looks only when needed beat one that always looks. It is tempting to conclude that it knew when to look. Our analysis does not support this. Its choices were not measurably better than random, the extra evidence pushed attacked cases down, and a good part of the changes was noise. The useful part was reading the record well and then leaving most cases alone. Whether first-day vendor pages help is still open, and the forward test is built to answer that on cases nobody has seen.
+An agent that looks only when needed beat one that always looks. It is tempting to conclude that it knew when to look. Our analysis does not support this. Its choices were not measurably better than random, the extra evidence pushed attacked cases down, and a good part of the changes was noise. The useful part was reading the record well and then leaving most cases alone, and that gain held on attacks from other sources. The forward test will check this on cases nobody has seen. Whether first-day vendor pages help is still open.
 
 ## Reproducing this paper
 
@@ -196,3 +214,4 @@ An agent that looks only when needed beat one that always looks. It is tempting 
 14. S. Jeong, J. Baek, S. Cho, S. J. Hwang, J. C. Park. *Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity.* NAACL 2024. [arXiv:2403.14403](https://arxiv.org/abs/2403.14403)
 15. S. S. Li and others. *MediQ: Question-Asking LLMs and a Benchmark for Reliable Interactive Clinical Reasoning.* 2024. [arXiv:2406.00922](https://arxiv.org/abs/2406.00922)
 16. H. Joren, J. Zhang, C.-S. Ferng, D.-C. Juan, A. Taly, C. Rashtchian. *Sufficient Context: A New Lens on Retrieval Augmented Generation Systems.* 2024. [arXiv:2411.06037](https://arxiv.org/abs/2411.06037)
+17. CIRCL. *Vulnerability-Lookup: Known Exploited Vulnerabilities catalogues.* Downloaded on 22 December 2026. [vulnerability.circl.lu](https://vulnerability.circl.lu/known-exploited-vulnerabilities-catalog/)

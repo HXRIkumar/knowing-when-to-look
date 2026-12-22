@@ -24,6 +24,17 @@ Both sides ask twice, so only the page differs. While testing this code on made-
 
 **Success:** the whole 95% interval is above zero (4,000 resamples of companies, seed 0) and there are at least 10 later attacks. Otherwise we report that help was not shown. **Large enough to matter:** also at least +0.02, or at least one more attack in the top third.
 
+## Second question, with its own success rule
+
+**Does reading the record beat the ranking model alone, when attacks reported by others count too?** AUC of the final order without looking (one answer), minus the ranking model alone.
+
+- **Outcome.** Reported by at least one of CISA, ENISA, Shadowserver and CIRCL at least 2 days after publication and no later than 1 March 2027. The list is defined in [WIDER_RULES.md](WIDER_RULES.md).
+- **Cases.** The 300 others drawn for the main measure, and every attack on the wider list. Attacks that only the wider list has are added for this question. The main measure never uses them.
+- **Success:** the whole interval is above zero and there are at least 10 attacks.
+- **What to expect.** About 26 attacks, and a smallest detectable effect of 0.148. In test 1 the same comparison gave +0.140 on the same kind of sample (0.079 to 0.216). If the effect is that large again, the chance of success is about three in four.
+
+It is reported next to the main measure, whatever either one shows, and can't replace it.
+
 ## Second measures
 
 They can't turn a failed main measure into a success.
@@ -58,4 +69,5 @@ They can't turn a failed main measure into a success.
 
 ## Changes
 
+- 22 December 2026, same day: **added the second question.** The main measure will probably show nothing, and a [check with a wider list of attacks](WIDER_RESULTS.md) supported the agent's reading of the record. We had not looked at any outcome of the forward cases. The main measure is unchanged.
 - 22 December 2026, same day: two sentences made more exact (what we knew when writing, and where the look rule reads). No rule changed.

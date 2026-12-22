@@ -15,12 +15,19 @@
   "needed minus never": 0.0014165568008550268,
   "always minus never": 0.05797393293773089,
   "near the edge minus never": 0.009067950146795284,
-  "needed minus model alone": 0.11239978343617087
+  "needed minus model alone": 0.11239978343617087,
+  "reading minus model alone, wider list": 0.14773635352628844
  },
  "seen_in_test2": {
   "needed minus never": 0.0,
   "always minus never": 0.02782091097308481,
   "near the edge minus never": 0.0038819875776396895,
   "needed minus model alone": 0.013845755693581818
- }
+ },
+ "expected_wider": 25.931112940228168,
+ "seen_in_test1": [
+  0.1396551724137931,
+  0.07917738663664264,
+  0.216024054377828
+ ]
 }

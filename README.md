@@ -30,6 +30,8 @@ About 400 new weaknesses are published every day and attackers use roughly 1 in 
 
 **Does the agent know when to look? Not shown.** In [an analysis made after both tests](agent/SUFFICIENCY_RESULTS.md), its rule was not measurably better than random reading at finding the decisions that looking would change (precision 14.2% against 12.9%, and 16.2% against 13.1%). Looking when needed beat always looking mostly by leaving cases alone.
 
+**The gain holds on attacks from other sources.** Counting attacks reported by ENISA, Shadowserver or CIRCL as well (86 instead of 60), the agent beats the ranking model by 17.4 points (8.7 to 26.8). On the 31 attacks no test had used, it leads by 22.6 (9.7 to 35.7), but is not shown to beat CVSS or EPSS there. [Results](agent/WIDER_RESULTS.md), [rules](agent/WIDER_RULES.md).
+
 **Next: a test on the future.** The [rules and code](agent/FORWARD_RULES.md) for vulnerabilities published from 19 December 2026 to 31 January 2027 are fixed. It runs once, after 1 March 2027.
 
 **Ranking alone.** 116,709 weaknesses from January 2025 to September 2026, 191 attacked later: EPSS 25.7%, CVSS 39.1%, our model 57.1% (48.1 to 66.0).
@@ -94,7 +96,7 @@ The agent's model client, spending cap, saved responses and input guards come fr
 
 ## Limits
 
-- CISA's list doesn't contain every attack.
+- No list contains every attack. The main tests use CISA's.
 - EPSS predicts a wider range of activity than this list, so this is not a full judgement of EPSS.
 - Few weaknesses are attacked, so the intervals are wide.
 - The agent reads vendor pages, but this doesn't change its order until a test shows that it helps. Pages that need JavaScript or a login can't be read.

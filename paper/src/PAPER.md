@@ -6,7 +6,7 @@
 
 When a software vulnerability becomes public, a security team must decide the same day whether it is urgent. We ask whether an AI agent knows when the public record is enough for that decision, and whether looking further helps only when the agent chooses to look. The agent re-orders the top 15% of a simple ranking model. We tested it on {{t1.cases|i}} vulnerabilities published after the language model's knowledge cutoff, {{t1.attacked}} of them attacked later. With a 5% budget, the version that looks only when needed found {{t1.needed[0]|p}} of the attacks, against {{t1.lr[0]|p}} for the ranking model and {{t1.always[0]|p}} for the version that always looks. A second test, on vendor web pages as they stood on the first day, did not show that reading them helps ({{t2.gain[0]|da}} AUC, {{t2.gain|cida}}).
 
-An analysis made after both tests suggests why. **We found no evidence that the agent knew when to look.** In both tests, its rule was not measurably better than random reading at finding the decisions that looking would change. Its advantage over always looking came mostly from leaving cases alone. Much of the change after looking also appeared when the model was asked the same question twice. We fixed a forward test in advance, on pages saved on the day, to check this on cases nobody has seen.
+An analysis made after both tests suggests why. **We found no evidence that the agent knew when to look.** In both tests, its rule was not measurably better than random reading at finding the decisions that looking would change. Its advantage over always looking came mostly from leaving cases alone. Much of the change after looking also appeared when the model was asked the same question twice. What did help was reading the record. With a wider list of attacks, the agent again beat the ranking model, by {{wide.needed_lr[0]|d1}} points ({{wide.needed_lr|ci}}), and also on {{wide.new}} attacks that no test had used. A forward test, fixed in advance on cases nobody has seen, will check both findings.
 
 ## 1. Question
 
@@ -138,6 +138,23 @@ A look can only change a decision if the case is near the edge of the budget. Th
 
 This is partly built in, because cases near the edge also change through noise. It does not show that the decisions get better. We therefore treat it as an idea for the forward test, not as a result.
 
+### 6.7 The agent's gain holds with a wider list of attacks
+
+CISA's list is not the only record of attacks. We scored test 1 again, unchanged, and also counted attacks reported by ENISA, the Shadowserver Foundation's honeypots or CIRCL [17]. The rules were published before this scoring. This gives {{wide.attacked}} attacks, {{wide.new}} of them never used before.
+
+| Method, 5% budget | Wider list, {{wide.attacked}} attacks | New attacks only, {{wide.new}} |
+|---|---:|---:|
+| EPSS, first forecast | {{wide.epss[0]|p}} ({{wide.epss|ci}}) | {{wide.fresh.epss[0]|p}} ({{wide.fresh.epss|ci}}) |
+| CVSS | {{wide.cvss[0]|p}} ({{wide.cvss|ci}}) | {{wide.fresh.cvss[0]|p}} ({{wide.fresh.cvss|ci}}) |
+| Ranking model alone | {{wide.lr[0]|p}} ({{wide.lr|ci}}) | {{wide.fresh.lr[0]|p}} ({{wide.fresh.lr|ci}}) |
+| Agent, never looks | {{wide.never[0]|p}} ({{wide.never|ci}}) | {{wide.fresh.never[0]|p}} ({{wide.fresh.never|ci}}) |
+| Agent, looks when needed | {{wide.needed[0]|p}} ({{wide.needed|ci}}) | {{wide.fresh.needed[0]|p}} ({{wide.fresh.needed|ci}}) |
+
+- **The agent still beats the ranking model**, by {{wide.needed_lr[0]|d1}} points ({{wide.needed_lr|ci}}), and by {{wide.fresh.needed_lr[0]|d1}} on the new attacks ({{wide.fresh.needed_lr|ci}}).
+- **Looking adds nothing measurable here either:** {{wide.needed_never[0]|d1}} points ({{wide.needed_never|ci}}), and {{wide.fresh.needed_never[0]|g}} on the new attacks.
+- **On the new attacks the agent is not shown to beat CVSS or EPSS.** The ranking model is weak there, probably because it learned from CISA's list.
+- A honeypot sees attempts, not victims, so these reports are weaker evidence.
+
 ## 7. Forward test (results pending)
 
 The rules were published on 22 December 2026, before we had looked at any outcome.
@@ -146,6 +163,7 @@ The rules were published on 22 December 2026, before we had looked at any outcom
 - **Outcome.** Added to CISA's list at least 2 days after publication, as of 1 March 2027.
 - **Main measure.** AUC when looking when needed, minus never looking. Success needs an interval wholly above zero and at least 10 attacks.
 - **A flaw we removed.** On made-up data, looking when needed beat never looking even when the page said nothing, because the model answered twice and the answers were averaged. Now both sides answer twice whenever the rule says to look, and only the page differs. Test 1 did not separate the two, so its one extra attack may have this cause.
+- **Second question.** Does reading the record beat the ranking model alone, with the wider list of section 6.7? It has its own success rule. If the effect is as large as in test 1, the chance of success is about three in four.
 - **Second measures.** Against always looking, the ranking model alone and CVSS, and the edge rule of section 6.6.
 - **What it can show.** We expect {{fwd.expected_low|i}} to {{fwd.expected|i}} attacks. With {{fwd.expected_low|i}}, always looking must add about {{fwd.smallest['always minus never']|a}} AUC to be detected, twice what test 2 showed. The main measure will probably show nothing: in test 2 the same comparison gave exactly {{fwd.seen_in_test2['needed minus never']|g}}, because the rule reads cases that are already near the top.
 
@@ -154,7 +172,7 @@ The code was tested on made-up data, checks each page against its published fing
 ## 8. Limits
 
 - **Few attacks.** {{t1.attacked}} and {{t2.attacked}} attacked cases give wide intervals. Absence of proof here is not proof of absence.
-- **CISA's list is incomplete.** Some attacks are never listed, and some are listed late.
+- **No list of attacks is complete.** Section 6.7 uses four, but some attacks are never reported, and some are reported late.
 - **One small model, one prompt.** A larger model might judge its own information better.
 - **The knowledge cutoff is the provider's statement.** We can't check it.
 - **The top third stands for the decision.** Another budget would move the edge.
@@ -164,7 +182,7 @@ The code was tested on made-up data, checks each page against its published fing
 
 ## 9. Conclusion
 
-An agent that looks only when needed beat one that always looks. It is tempting to conclude that it knew when to look. Our analysis does not support this. Its choices were not measurably better than random, the extra evidence pushed attacked cases down, and a good part of the changes was noise. The useful part was reading the record well and then leaving most cases alone. Whether first-day vendor pages help is still open, and the forward test is built to answer that on cases nobody has seen.
+An agent that looks only when needed beat one that always looks. It is tempting to conclude that it knew when to look. Our analysis does not support this. Its choices were not measurably better than random, the extra evidence pushed attacked cases down, and a good part of the changes was noise. The useful part was reading the record well and then leaving most cases alone, and that gain held on attacks from other sources. The forward test will check this on cases nobody has seen. Whether first-day vendor pages help is still open.
 
 ## Reproducing this paper
 
@@ -188,3 +206,4 @@ An agent that looks only when needed beat one that always looks. It is tempting 
 14. S. Jeong, J. Baek, S. Cho, S. J. Hwang, J. C. Park. *Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity.* NAACL 2024. [arXiv:2403.14403](https://arxiv.org/abs/2403.14403)
 15. S. S. Li and others. *MediQ: Question-Asking LLMs and a Benchmark for Reliable Interactive Clinical Reasoning.* 2024. [arXiv:2406.00922](https://arxiv.org/abs/2406.00922)
 16. H. Joren, J. Zhang, C.-S. Ferng, D.-C. Juan, A. Taly, C. Rashtchian. *Sufficient Context: A New Lens on Retrieval Augmented Generation Systems.* 2024. [arXiv:2411.06037](https://arxiv.org/abs/2411.06037)
+17. CIRCL. *Vulnerability-Lookup: Known Exploited Vulnerabilities catalogues.* Downloaded on 22 December 2026. [vulnerability.circl.lu](https://vulnerability.circl.lu/known-exploited-vulnerabilities-catalog/)

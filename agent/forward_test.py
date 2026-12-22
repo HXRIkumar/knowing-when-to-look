@@ -27,7 +27,14 @@ def studied(live, kev):
             records[p['cve']] = rec; D.append(dict(cve=p['cve'], day0=day, v=norm(str(ev.df.vendor[ev.at[p['cve']]] or '').split('|')[0]), page=p['text']))
         D[-len(mark):] = pd.DataFrame(D[-len(mark):]).merge(led[['cve', 'model', 'cvss']], on='cve', validate='1:1').to_dict('records')
     D = pd.DataFrame(D); D['lag'] = (D.cve.map(added) - D.day0).dt.days; D = D[~(D.lag <= 1)].drop_duplicates('cve'); D['y'] = D.lag.notna().astype(int); return D.reset_index(drop=True), records, missed
-def choose(D): rest = D[D.y == 0]; return pd.concat([D[D.y == 1], rest.sample(min(OTHERS, len(rest)), random_state=0)]).reset_index(drop=True)
+def choose(D, wide=None):
+    """All CISA attacks and 300 others. With the wider list, its attacks are added and marked `extra`, so the main measure never sees them."""
+    rest = D[D.y == 0]; c = pd.concat([D[D.y == 1], rest.sample(min(OTHERS, len(rest)), random_state=0)]).assign(extra=False)
+    if wide is None: return c.reset_index(drop=True)
+    days = lambda x: (x.cve.map(wide[wide <= OUTCOME]) - x.day0).dt.days; more = D[(days(D) >= 2) & ~D.cve.isin(c.cve)].assign(extra=True); c = pd.concat([c, more]).reset_index(drop=True); c['wide_days'] = days(c); return c
+def second_question(d):
+    """Does reading the record beat the ranking model alone, with the wider list of attacks?"""
+    return score(d[~(d.wide_days <= 1)].assign(y=lambda x: (x.wide_days >= 2).astype(int)).drop(columns='spoken', errors='ignore'))
 
 async def answers(cases, records, model):
     gate = asyncio.Semaphore(24); call = lambda role, inp, schema, n: model.complete(role, instructions=G.RULES, input=inp, schema=schema, max_output_tokens=n)
@@ -46,7 +53,7 @@ def score(d):
     S = {'never': P(halves(d['first'], d.without, read)), 'needed': P(halves(d['first'], full, read)), 'never, asked once': P(d['first'] / 2), 'never, same form': P(d.without), 'always': P(full), 'near the edge': P(full.where(near, d.without)), 'model alone': base, 'CVSS': d.cvss.fillna(-1)}
     R = dict(cases=len(d), attacked=int(y.sum()), companies=int(d.v[y].nunique()), with_page=int(has.sum()), attacked_with_page=int((has & y).sum()), read=int(read.sum()), auc={n: b.auc(y, s) for n, s in S.items()}, caught={n: float((above_others(d, s) * y).sum()) for n, s in S.items()})
     R['main'] = b.auc_gain(y, S['needed'], S['never']); g = lambda n, m: b.auc_gain(y, S[n], S[m])
-    R['second'] = {'needed minus always': g('needed', 'always'), 'needed minus model alone': g('needed', 'model alone'), 'needed minus CVSS': g('needed', 'CVSS'), 'needed minus never, asked once': g('needed', 'never, asked once'), 'always minus never, same form': g('always', 'never, same form'), 'near the edge minus never, same form': g('near the edge', 'never, same form')}
+    R['second'] = {'needed minus always': g('needed', 'always'), 'needed minus model alone': g('needed', 'model alone'), 'needed minus CVSS': g('needed', 'CVSS'), 'needed minus never, asked once': g('needed', 'never, asked once'), 'never, asked once minus model alone': g('never, asked once', 'model alone'), 'always minus never, same form': g('always', 'never, same form'), 'near the edge minus never, same form': g('near the edge', 'never, same form')}
     ch = top(d, full) != a; R['look rule'] = rule(b, ch, read, d['first']) if ch.any() and read.any() else None; R['noise'] = float((top(d, d['first']) != a).mean()); R['changed'] = float(ch.mean())
     if 'spoken' in d and (k := ~d.spoken.astype(bool)).sum() < len(d) and (y & k).any(): e = d[k].drop(columns='spoken'); R['without pages that speak of attacks'] = score(e)['main']
     R['success'] = bool(R['main'][1] is not None and R['main'][1] > 0 and R['attacked'] >= ENOUGH_ATTACKS); R['useful'] = bool(R['success'] and (R['main'][0] >= USEFUL or R['caught']['needed'] - R['caught']['never'] >= 1)); return R
@@ -58,13 +65,20 @@ def show(R):
     if 'without pages that speak of attacks' in R: print('      main, without pages that already speak of attacks', f(R['without pages that speak of attacks']))
     print(f"\ndecisions changed by reading {R['changed']:.1%}, by asking twice without new information {R['noise']:.1%}"); print('SUCCESS' if R['success'] else f"NOT SHOWN{'' if R['attacked'] >= ENOUGH_ATTACKS else ', too few attacks to judge'}", '| large enough to matter' if R['useful'] else '| not large enough to matter')
 
-def test(live, kev, model, save=None):
-    D, records, missed = studied(live, kev); c = choose(D); need, left = len(c) * 3 * COST, model.ledger.remaining()
+def both(d):
+    R = score(d[~d.extra.astype(bool)].drop(columns='extra')); show(R)
+    if 'wide_days' in d:
+        W = second_question(d); g = W['second']['never, asked once minus model alone']; W['success'] = bool(g[1] is not None and g[1] > 0 and W['attacked'] >= ENOUGH_ATTACKS); R['wider'] = W
+        print(f"\nSECOND QUESTION, wider list: {W['attacked']} attacked. Agent without looking minus the ranking model alone {g[0]:+.3f} ({g[1]:+.3f} to {g[2]:+.3f}):", 'SUCCESS' if W['success'] else 'NOT SHOWN')
+    return R
+
+def test(live, kev, model, save=None, wide=None):
+    D, records, missed = studied(live, kev); c = choose(D, wide); need, left = len(c) * 3 * COST, model.ledger.remaining()
     print(f"{len(D)} studied on {D.day0.nunique()} days, {int(D.y.sum())} attacked. Days without saved pages: {', '.join(missed) or 'none'}. Estimated cost ${need:.3f}, left ${left:.3f}\n")
     if model.mode == 'live' and need > left: sys.exit('This would pass the spending cap. Nothing was sent. Ask before raising it.')
     d = asyncio.run(answers(c, records, model)); d['spoken'] = d.page.str.contains(SPOKEN, case=False)
     if save: d.drop(columns=['page', 'lag']).to_csv(save, index=False)
-    R = score(d); show(R); return R
+    return both(d)
 
 def fake(folder, help=0., attacks=25, per_day=24, days=20, seed=0):
     """Made-up days in the real file layout, and an LLM whose page answer knows the outcome with strength `help`."""
@@ -94,6 +108,8 @@ def power():
     B = load()[1].reset_index(drop=True); b = Boot(B.v); y = B.y == 1; one = pd.Series('a', B.index); P = lambda x: place(B.model, one) + place(x, one); S = dict(never=P(halves(B['first'], B.never, B['first'] >= LOOK)), needed=P(halves(B['first'], B.always, B['first'] >= LOOK)), always=P(B.always), same=P(B.never), model=place(B.model, one)); d = B.assign(week='a', k=int(np.ceil(len(B) / 3))); from sufficiency import order; near = (order(d, B.never) - d.k - .5).abs().rank(method='first') <= (B['first'] >= LOOK).sum(); S['near'] = P(B.always.where(near, B.never))
     def smallest(a, c): sd = np.nanstd(b.aucs(y, S[a])[1] - b.aucs(y, S[c])[1]); return float(2.8 * sd * np.sqrt(y.sum() / R['expected_low']))
     R['smallest'] = {'needed minus never': smallest('needed', 'never'), 'always minus never': smallest('always', 'same'), 'near the edge minus never': smallest('near', 'same'), 'needed minus model alone': smallest('needed', 'model')}; R['seen_in_test2'] = {'needed minus never': b.auc_gain(y, S['needed'], S['never'])[0], 'always minus never': b.auc_gain(y, S['always'], S['same'])[0], 'near the edge minus never': b.auc_gain(y, S['near'], S['same'])[0], 'needed minus model alone': b.auc_gain(y, S['needed'], S['model'])[0]}
+    import wider as W; A = load()[0]; A['model'] = place(A.model, A.week); A = W.relabel(A).reset_index(drop=True);  c = pd.concat([A[A.y == 1], A[A.y == 0].sample(OTHERS, random_state=0)]).reset_index(drop=True); b = Boot(c.v); hit = c.y == 1; u = pd.Series('a', c.index); m = place(c.model, u); r = m + place(c['first'], u)
+    R['expected_wider'] = R['expected_low'] * int(hit.sum()) / len(h); sd = np.nanstd(b.aucs(hit, r)[1] - b.aucs(hit, m)[1]); R['smallest']['reading minus model alone, wider list'] = float(2.8 * sd * np.sqrt(hit.sum() / R['expected_wider'])); R['seen_in_test1'] = b.auc_gain(hit, r, m)
     (OUT / 'forward-power.json').write_text(json.dumps(R, indent=1)); print(json.dumps(R, indent=1))
 
 if __name__ == '__main__':
@@ -101,10 +117,13 @@ if __name__ == '__main__':
     if what == 'power': power()
     elif what == 'fake':
         with tempfile.TemporaryDirectory() as f: print('MADE-UP DATA, NOT A RESULT\n'); test(*fake(f, help=.8))
-    elif what == 'report': R = score(pd.read_csv(saved)); show(R)
+    elif what == 'report': both(pd.read_csv(saved))
     elif what == 'run':
         if pd.Timestamp.now('UTC').tz_localize(None) < OUTCOME + pd.Timedelta(days=1): sys.exit('Too early. The outcome is fixed as of the end of 1 March 2027.')
         if saved.exists(): sys.exit('The forward test was already run. It is run only once. Use: report')
         import urllib.request; raw = urllib.request.urlopen('https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json', timeout=60).read(); (ROOT / 'live/data/study').mkdir(exist_ok=True); (ROOT / 'live/data/study/kev-forward.json').write_bytes(raw)
-        R = test(ROOT / 'live', load_kev(ROOT / 'live/data/study/kev-forward.json'), ModelClient(Settings(llm_mode='live')), saved); (OUT / 'forward.json').write_text(json.dumps(R, indent=1))
+        import wider as W; f = ROOT / 'live/data/study/gcve-forward.parquet'
+        try: f.exists() or W.download(f); wide = W.reports(f).groupby('cve')['first'].min()
+        except OSError as e: sys.exit(f'The wider list could not be downloaded, so nothing was sent. Try again later. {e}')
+        R = test(ROOT / 'live', load_kev(ROOT / 'live/data/study/kev-forward.json'), ModelClient(Settings(llm_mode='live')), saved, wide); (OUT / 'forward.json').write_text(json.dumps(R, indent=1))
     else: print(__doc__)

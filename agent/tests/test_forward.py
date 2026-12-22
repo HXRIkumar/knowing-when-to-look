@@ -18,3 +18,8 @@ def test_an_unreadable_page_keeps_the_first_risk():
     d = pd.DataFrame(dict(cve=list('abcdef'), v=list('abcdef'), y=[1, 0, 0, 0, 0, 0], model=[.5] * 6, cvss=[None] * 6, first=[50, 40, 30, 10, 5, 0], without=[50, 40, 30, 10, 5, 0], with_page=[None] * 6)); assert T.score(d)['main'][0] == 0
 def test_the_real_run_refuses_to_start_early():
     if pd.Timestamp.now('UTC').tz_localize(None) < pd.Timestamp('2027-03-02'): r = subprocess.run([sys.executable, str(pathlib.Path(T.__file__)), 'run'], capture_output=True, text=True); assert r.returncode == 1 and 'Too early' in r.stderr
+def test_the_wider_list_never_changes_the_main_measure(tmp_path, capsys):
+    live, kev, model = T.fake(tmp_path, attacks=30, per_day=40); D = T.studied(live, kev)[0]; early, late = D[D.y == 0].cve.iloc[:2]; at = D.set_index('cve').day0
+    wide = pd.concat([kev.set_index('cveID').dateAdded, pd.Series({c: at[c] + pd.Timedelta(days=5) for c in D[D.y == 0].cve.iloc[2:22]} | {early: at[early], late: T.OUTCOME + pd.Timedelta(days=1)})])
+    a, b = T.test(live, kev, model), T.test(live, kev, model, wide=wide); w = b.pop('wider'); assert a == b and w['attacked'] == 50 and 'SECOND QUESTION' in capsys.readouterr().out
+    c = T.choose(D, wide).set_index('cve'); assert late not in c.index[c.extra] and early not in c.index[c.extra]
