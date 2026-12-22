@@ -3,7 +3,7 @@ Writes PAPER.md, Knowing-When-to-Look.pdf and agent/SUFFICIENCY_RESULTS.md from 
 import contextlib, io, json, pathlib, re, shutil, subprocess, sys, tempfile
 import numpy as np, pandas as pd
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; AG = ROOT / 'agent'; sys.path[:0] = [str(AG)]
-import sufficiency as F, forward_test as T
+import sufficiency as F, forward_test as T, wider as W
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'; K = 4000
 
 def picked(P, x, b=.05):
@@ -31,6 +31,12 @@ def numbers():
     for name, x in dict(never=S.risk_record, always=S.risk_evidence, needed=pd.Series(np.where(look, (S.risk_record + S.risk_evidence) / 2, S.risk_record / 2), S.index)).items(): P['@' + name] = picked(P, (pos(S.lr) + pos(x)).reindex(P.index).fillna(-1))
     q = P[P.y == 1]; n['t1'] = dict(cases=len(P), attacked=len(q), studied=len(S), in_group=int(S.y.sum()), companies=int(q.v.nunique()), looked=100 * float(look.mean()), quotes=int(S.n_quotes.sum()), bad=int(S.dropped.sum()), **{c: recall(P, '@' + c) for c in ('epss', 'cvss', 'lr', 'never', 'always', 'needed')},
         **{f'{a}_{b}': recall(P, '@' + a, '@' + b) for a, b in (('never', 'lr'), ('always', 'lr'), ('needed', 'lr'), ('needed', 'cvss'), ('needed', 'always'), ('needed', 'never'))})
+    # The same cases with a wider list of attacks. Orders and picks stay as they were
+    X = W.relabel(P); new = X[(X.y == 0) | X.new]; pairs = (('needed', 'lr'), ('never', 'lr'), ('always', 'lr'), ('needed', 'never'), ('needed', 'always')); H = X[X.y == 1]
+    n['wide'] = dict(attacked=len(H), in_group=int(H.pool.sum()), companies=int(H.v.nunique()), new=int(X.new.sum()), new_in_group=int((X.new & X.pool).sum()), early=len(P) - len(X), **{c: recall(X, '@' + c) for c in ('epss', 'cvss', 'lr', 'never', 'always', 'needed')}, **{f'{a}_{b}': recall(X, '@' + a, '@' + b) for a, b in pairs},
+        fresh={c: recall(new, '@' + c) for c in ('epss', 'cvss', 'lr', 'never', 'always', 'needed')} | {f'{a}_{b}': recall(new, '@' + a, '@' + b) for a, b in pairs})
+    g = F.load()[0].reset_index(drop=True); g['k'] = np.ceil(g.groupby('week').cve.transform('size') / 3); z0, z1 = F.top(g, g.never), F.top(g, g.always); hit = g.cve.isin(H.cve); n['wide']['moved'] = [int((z1 & ~z0 & hit).sum()), int((z0 & ~z1 & hit).sum())]
+    L = W.relabel(s); n['wide']['ranking'] = dict(cases=len(L), attacked=int(L.y.sum()), **{c: recall(L, '@' + c) for c in ('epss', 'cvss', 'lr')}, lr_cvss=recall(L, '@lr', '@cvss'))
     # Test 2
     a = pd.read_csv(AG / 'results/advisory.csv'); r = a[a.with_page.notna()]; B = F.load()[1].reset_index(drop=True); b = F.Boot(B.v); y = B.y == 1; one = pd.Series('a', B.index); p = lambda x: F.place(x, one); w = p(B.model) + p(B.never); z = p(B.model) + p(B.always); calm = (~r.speaks_of_attacks.astype(bool)).values
     c = lambda s: float((F.above_others(B, s) * y).sum()); e = B[calm].reset_index(drop=True); be = F.Boot(e.v)
