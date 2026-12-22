@@ -6,7 +6,7 @@ Written on 22 December 2026, before any prediction in this test was made.
 
 **Two things could spoil this, and how each is prevented.**
 
-1. **The model remembers the attack.** The main model here is Qwen2.5-7B-Instruct (4-bit version for Apple computers, `mlx-community/Qwen2.5-7B-Instruct-4bit`). Its weights were published on 18 September 2024. The later commit we use, of 6 November 2024, changed only a tokenizer setting. It can't know anything about 2025 or 2026. This is stronger than a stated knowledge cutoff.
+1. **The model remembers the attack.** The main model here is Qwen2.5-14B-Instruct (official 4-bit GGUF version, `q4_k_m`). Its files were last changed on 20 September 2024. It can't know anything about 2025 or 2026. This is stronger than a stated knowledge cutoff.
 2. **We see the answer and adjust.** The cases go to the model without outcomes. The answers are pushed to GitHub, with their fingerprint, before the scoring code reads any outcome. Nothing is rerun with another prompt.
 
 ## Part A: two years, a model that can't know
@@ -54,4 +54,5 @@ A2 is the main question of the [forward test](FORWARD_RULES.md), with evidence t
 
 ## Changes
 
-- 22 December 2026, same day, before any prediction: the planned 14-billion-parameter version needed a rented GPU, which was refused. We use the 7-billion version of the same release on a laptop instead, and 600 others instead of 1,500 to keep the run short. This makes A1 harder to pass, because the model is weaker.
+- 22 December 2026, same day, before any prediction: 600 others instead of 1,500, to keep the run short.
+- 22 December 2026, same day: the rented GPU was refused, so we switched to the 7-billion-parameter version on a laptop. That used too much memory and was stopped after a handful of the 869 cases. Four of them were printed in a speed check. Nothing was scored. We then returned to the planned 14-billion version, in its official GGUF format, running on GitHub's public machines. The 7-billion answers were deleted and are not used.

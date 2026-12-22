@@ -1,0 +1,32 @@
+# Predictions of the past test (agent/PAST_RULES.md), made in public before any outcome is read.
+name: Past test, predictions
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  predict:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the model (weights of September 2024) and llama.cpp
+        run: |
+          cat > sums <<'S'
+          a09ea5e7b1eafb1b qwen2.5-14b-instruct-q4_k_m-00001-of-00003.gguf
+          21b9457d079680d2 qwen2.5-14b-instruct-q4_k_m-00002-of-00003.gguf
+          c8d37006760a387a qwen2.5-14b-instruct-q4_k_m-00003-of-00003.gguf
+          S
+          while read -r sum f; do
+            curl -sSL --retry 8 --retry-all-errors -C - -o "$f" "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GGUF/resolve/b466e1f8c07172155743e8e1307507d8a4f91fbd/$f"
+            case "$(sha256sum "$f")" in "$sum"*) ;; *) echo "wrong file $f"; exit 1 ;; esac
+          done < sums
+          curl -sSL --retry 5 https://github.com/ggml-org/llama.cpp/releases/download/b13589/llama-b13589-bin-ubuntu-arm64.tar.gz | tar xz
+      - name: Predict
+        run: |
+          server=$(find . -name llama-server -type f | head -1)
+          "$server" -m qwen2.5-14b-instruct-q4_k_m-00001-of-00003.gguf -c 8192 -np 2 -t 4 --port 8080 > server.log 2>&1 &
+          for i in $(seq 120); do curl -sf localhost:8080/health > /dev/null && break; sleep 3; done
+          python3 agent/past_runner.py http://localhost:8080 ${{ matrix.part }} 20 raw-${{ matrix.part }}.jsonl || { tail -50 server.log; exit 1; }
+          sha256sum raw-${{ matrix.part }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: "raw-${{ matrix.part }}", path: "raw-${{ matrix.part }}.jsonl" }

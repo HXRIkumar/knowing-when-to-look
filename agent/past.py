@@ -1,6 +1,6 @@
 """The past test: predict with the outcome hidden, lock the answers, then look. Rules: PAST_RULES.md
 python past.py cases   choose the cases, write the prompts without any outcome
-python past.py ask     part B: gpt-6-luna reads the records, at most 5 cents. Part A runs with past_local.py
+python past.py ask     part B: gpt-6-luna reads the records, at most 5 cents. Part A runs on GitHub: .github/workflows/past-test.yml
 python past.py lock    turn the model's raw answers into results/past-*-answers.csv with their fingerprint (commit and push before scoring)
 python past.py score   compare the locked answers with what happened"""
 import asyncio, hashlib, json, pathlib, sys
