@@ -29,7 +29,7 @@ async def study(cases, ev, model):
     call = lambda role, inp, schema, n: model.complete(role, instructions=G.RULES, input=inp, schema=schema, max_output_tokens=n)
     async def one(c):
         async with gate:
-            rec = ev.record(c.cve); out = dict(cve=c.cve, first=(await call('assess', G.record_input(rec), G.Assessment, 120)).parsed.risk)
+            rec = ev.record(c.cve); f = (await call('assess', G.record_input(rec), G.Assessment, 120)).parsed; out = dict(cve=c.cve, first=f.risk, enough=f.enough)
             if c.page:
                 a, b = await asyncio.gather(call('reassess', ask(rec), Answer, 250), call('reassess', ask(rec, c.page), Answer, 250)); out |= dict(without=a.parsed.risk, with_page=b.parsed.risk)
                 src = {'record': ' \n '.join(map(str, rec.values())), 'vendor_advisory': c.page}; q = b.parsed.quotes
@@ -63,4 +63,4 @@ if __name__ == '__main__':
     snap = pd.read_parquet(D + '/snap.parquet'); snap = snap[snap.age == 0].copy(); snap['day0'] = snap['first'].dt.floor('D'); snap = snap[snap.cve.isin(d.cve)]
     model = ModelClient(Settings(llm_mode='replay' if 'replay' in sys.argv else 'live')); before = model.ledger.spent()
     d = d.merge(asyncio.run(study(d, record_only(snap), model)), on='cve'); print(f'spent on this test ${model.ledger.spent() - before:.4f}, in total ${model.ledger.spent():.4f}\n'); report(d)
-    d[['cve', 'day0', 'vendor', 'y', 'lag', 'r', 'n', 'base', 'first', 'without', 'with_page', 'used']].to_csv(pathlib.Path(__file__).parent / 'results/advisory.csv', index=False)
+    d[['cve', 'day0', 'vendor', 'y', 'lag', 'r', 'n', 'base', 'first', 'without', 'with_page', 'used', 'enough']].to_csv(pathlib.Path(__file__).parent / 'results/advisory.csv', index=False)

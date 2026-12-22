@@ -16,4 +16,4 @@ R = pd.DataFrame([[c, round(100 * d[c].mean(), 1), *q(b[c]), round(100 * (d[c] -
                  columns=['method', 'found %', 'low', 'high', 'vs ranking', 'low ', 'high ', 'vs CVSS', ' low', ' high'])
 print(len(P), 'vulnerabilities', int(P.y.sum()), 'attacked,', int(S.y.sum()), 'of them in the studied group'); print(R.to_string(index=False)); R.to_csv(OUT / 'test.csv', index=False)
 print('looked for evidence in', f'{100 * look.mean():.1f}%', '| quotes', int(S.n_quotes.sum()), 'removed as not exact', int(S.dropped.sum()))
-keep = ['cve', 'day0', 'v', 'lr', 'cvss', 'epss', 'risk_record', 'risk_evidence', 'n_quotes', 'dropped']; S[keep + ['y']].to_csv(OUT / 'test-studied.csv', index=False)
+keep = ['cve', 'day0', 'v', 'lr', 'cvss', 'epss', 'risk_record', 'risk_evidence', 'n_quotes', 'dropped', 'enough']; S[keep + ['y']].to_csv(OUT / 'test-studied.csv', index=False)
