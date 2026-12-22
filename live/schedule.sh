@@ -5,6 +5,7 @@ NAME=com.knowing-when-to-look.daily; DIR="$HOME/knowing-when-to-look-daily"; PLI
 case "$1" in
 install)
   [ -d "$DIR" ] || { git clone -q https://github.com/HXRIkumar/knowing-when-to-look "$DIR" && cp -R "$ME/data" "$DIR/live/data"; } || exit 1
+  for k in user.name user.email; do git -C "$DIR" config $k "$(git -C "$ME" config $k)"; done      # same public identity as this folder
   [ -d "$DIR/live/.venv" ] || { python3 -m venv "$DIR/live/.venv" && "$DIR/live/.venv/bin/python" -m pip install -q --disable-pip-version-check -r "$DIR/live/requirements.txt" -r "$DIR/agent/requirements.txt"; } || exit 1
   times=""; for h in 6 10 14 20; do times="$times<dict><key>Hour</key><integer>$h</integer><key>Minute</key><integer>0</integer></dict>"; done
   cat > "$PLIST" <<X

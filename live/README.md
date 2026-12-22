@@ -10,7 +10,7 @@ To update it, run `./run.sh` once a day after 05:30 IST, when the UTC day ends. 
 | `train.py` | Trains the model on weaknesses at least 91 days old |
 | `common.py` | Turns a CVE record into the numbers the model uses |
 | `test_live.py` | Checks that live scores match the pilot that gave the 57% result |
-| `schedule.sh`, `job.sh` | Run the update every day at 06:00, with later tries at 10:00, 14:00 and 20:00 if the day isn't saved. Works in its own folder, `~/knowing-when-to-look-daily`, without an OpenAI key |
+| `schedule.sh`, `job.sh` | Run the update every day at 06:00, with later tries at 10:00, 14:00 and 20:00 if the day isn't saved. Works in its own folder, `~/knowing-when-to-look-daily`, without an OpenAI key. Pushes only new files in `ledger/`, never page texts |
 | `missed.py` | Lists saved and missed days. `python missed.py collect` brings the daily job's files into this folder |
 | `ledger/` | One file per finished day for the model, the agent, the vendor pages saved and the risk after reading them, never overwritten, with a checksum in `SHA256SUMS` |
 | `data/snap.parquet` | First-day, day-7 and day-30 records rebuilt from the official history |
