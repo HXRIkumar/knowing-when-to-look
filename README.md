@@ -1,14 +1,36 @@
 # Knowing When to Look
 
-**When a software weakness becomes public, is the available information enough to decide whether it is urgent, or should an AI agent look further first?**
+**A security team can handle only a few new software weaknesses a day. Should it decide on the first day, or keep watching and act when evidence appears?**
 
-About 400 new weaknesses are published every day and attackers use roughly 1 in 600. This project ranks them on their first day, using only what was public that day, and tests the ranking against attacks confirmed later by CISA.
+Watching wins. I replayed 68,358 weaknesses published in 2026 day by day, using only what was public on each day. With the same 5% budget, **act or watch caught 70.2% of attacks before CISA confirmed them, against 55.3%** for my best first-day model, 41.5% for CVSS and 31.9% for daily EPSS. The rules, code and data were published before the test, and it ran once.
 
-[Open the live page](https://hxrikumar.github.io/knowing-when-to-look/) · [Read the paper draft](paper/PAPER.md) · [Agent test rules](agent/AGENT_RULES.md) · [Model comparison rules](models/MODEL_RULES.md)
+![Attacks caught by budget](paper/figures/budget.svg)
+
+[Read the paper](paper/ACT-OR-WATCH.md) ([PDF](paper/Act-or-Watch.pdf)) · [Test rules](watch/RULES.md) · [All results](watch/results/test-2026.txt) · [Live page](https://hxrikumar.github.io/knowing-when-to-look/) · [Earlier paper on the AI agent](paper/PAPER.md)
+
+## Main result
+
+- **+14.9 points over the first-day model** (95% interval 5.1 to 25.6), on 94 attacks. It caught 16 that the first-day model missed and missed 2 that it caught.
+- **The gain comes from watching.** The same model without watching caught 54.3%.
+- **Less work for the same protection.** With 2% of the daily volume it caught 56.4%, about what the first-day model needs 5% for.
+- **What limits the rest is missing information.** When an exploit was public before the attack was confirmed, it caught 50 of 54 attacks. When none was, 16 of 40. This split was made after the test, and 2025 shows the same pattern (55 of 60, and 19 of 37).
+- **What it doesn't show.** A simple rule that also watches, "scanner template or Metasploit first", comes close (63.8%), and the lead over it isn't proven at this budget. On attacks that only other lists contain, act or watch isn't better than simple rules or daily EPSS. A language model on top added 3.3 points, which isn't proven either.
+
+## How it works
+
+Every day, each weakness from the last 90 days gets a new risk from its first-day rank and the evidence so far: exploit code, a scanner template, a Metasploit module or a note by CISA's analysts. The day's budget goes to the highest. Each signal is dated by when it became public, using the public git history of its source.
+
+```bash
+live/.venv/bin/python watch/evaluate.py again    # repeats the 2026 test from the published data, about 2 minutes
+```
+
+## The earlier study: an AI agent on the first day
+
+The project began with a different question: is first-day information enough, or should an AI agent look further on that day? The answer was mostly no gain from looking further, which led to the idea of looking again *later*.
 
 ![How the system works](docs/architecture.svg)
 
-## Results
+### Results of the earlier study
 
 <!-- RESULTS -->
 **With the agent.** 43,307 weaknesses published from 19 May to 18 September 2026, after the LLM's knowledge cutoff. 60 were attacked 2 to 90 days later. Each method may pick 5% per week.
@@ -70,7 +92,7 @@ The agent needs an OpenAI key in `.env` as `OPENAI_API_KEY=...`. Spending stops 
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r live/requirements.txt -r agent/requirements.txt pytest
-.venv/bin/python -m pytest agent/tests
+.venv/bin/python -m pytest agent/tests watch/tests
 .venv/bin/python agent/live.py 2026-12-19
 .venv/bin/python agent/read.py 2026-12-19   # only works on the day after
 ```
@@ -94,9 +116,10 @@ Save the vendor pages every day at 06:00 (macOS), see missed days, or stop:
 
 | Folder | Contents |
 |---|---|
+| `watch/` | Act or watch: the simulation, its rules, data and results |
 | `live/` | Daily download, scoring, dated prediction ledger and the review page |
 | `agent/` | The evidence agent, its tests and its evaluation |
-| `paper/` | The paper draft, its data and the command that rebuilds it |
+| `paper/` | Both paper drafts, their data and the command that rebuilds it |
 | `models/` | Comparison of stronger ranking models |
 | `pilot/` | The first study, with its rules and raw results |
 
