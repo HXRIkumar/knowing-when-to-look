@@ -39,13 +39,18 @@ def cases():
 def ask():
     """Part B. The first question of the tested agent, unchanged."""
     from advisory_test import record_only
-    from llm import ModelClient
+    from llm import ModelClient, ModelError
     c = pd.read_csv(OUT / 'past-B-cases.csv'); ev = record_only(pd.read_parquet(KEEP / 'records-B.parquet')); model = ModelClient(Settings(llm_mode='live')); before = model.ledger.spent()
     assert len(c) * 3.5e-5 < min(.05, model.ledger.remaining()), 'over the limit of 5 cents'
     async def go():
-        gate = asyncio.Semaphore(24)
+        gate = asyncio.Semaphore(6)
         async def one(x):
-            async with gate: return dict(cve=x, first=(await model.complete('assess', instructions=G.RULES, input=G.record_input(ev.record(x)), schema=G.Assessment, max_output_tokens=120)).parsed.risk)
+            async with gate:
+                for wait in (5, 20, 40, None):                  # the same request again when the provider is busy
+                    try: return dict(cve=x, first=(await model.complete('assess', instructions=G.RULES, input=G.record_input(ev.record(x)), schema=G.Assessment, max_output_tokens=120)).parsed.risk)
+                    except ModelError as e:
+                        if wait is None or 'insufficient_quota' in str(e.__cause__): print(str(e.__cause__)[:300]); raise
+                        await asyncio.sleep(wait)
         return await asyncio.gather(*map(one, c.cve))
     pd.DataFrame(asyncio.run(go())).to_json(KEEP / 'raw-B.jsonl', orient='records', lines=True); print(f'spent ${model.ledger.spent() - before:.4f}, in total ${model.ledger.spent():.4f}')
 
