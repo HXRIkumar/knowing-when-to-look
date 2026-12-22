@@ -5,13 +5,12 @@ python forward_test.py run      the real test. Works only after 1 March 2027 and
 python forward_test.py report   the report again from the saved scores, free"""
 import asyncio, hashlib, json, pathlib, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from advisory_test import Answer, ask, record_only, pd, G, ModelClient, Settings
+from advisory_test import SPOKEN, Answer, ask, record_only, pd, G, ModelClient, Settings
 import numpy as np
 from config import ROOT
 from evidence import load_kev, norm
 from sufficiency import Boot, LOOK, OUT, above_others, halves, place, rule, top
 FIRST, LAST, OUTCOME = pd.Timestamp('2026-12-19'), pd.Timestamp('2027-01-31'), pd.Timestamp('2027-03-01'); OTHERS, COST, ENOUGH_ATTACKS, USEFUL = 300, 6e-5, 10, .02
-SPOKEN = r'in the wild|actively (?:being )?exploit|active exploitation|being exploited|(?:was|were|been) exploited|under (?:active )?attack|(?:was|were|been|got) hacked'       # as in advisory_test.py
 sha = lambda x: hashlib.sha256(json.dumps(x, sort_keys=True).encode()).hexdigest()
 
 def studied(live, kev):
@@ -87,7 +86,7 @@ def fake(folder, help=0., attacks=25, per_day=24, days=20, seed=0):
 def power():
     """Expected attacks from the two earlier periods. Smallest effect from the spread seen in test 2, 80% chance to detect."""
     from sufficiency import load
-    kev = load_kev(ROOT / 'live/data/kev.json').drop_duplicates('cveID').set_index('cveID').dateAdded; t = pd.read_csv(OUT / 'test-studied.csv', parse_dates=['day0']); h = t[t.y == 1]; lag = (h.cve.map(kev) - h.day0).dt.days.values; rate = len(h) / 43307
+    days = pd.read_parquet(ROOT / 'paper/data/scores.parquet', columns=['cve', 'lag']).set_index('cve').lag; t = pd.read_csv(OUT / 'test-studied.csv'); h = t[t.y == 1]; lag = h.cve.map(days).values; rate = len(h) / 43307
     v = [len(pd.read_csv(f)) for f in sorted((ROOT / 'live/ledger').glob('2026-12-1[3-9].csv'))]; perday = float(np.mean(v)); saved = [x for x in pd.date_range(FIRST, LAST) if str(x.date()) != '2026-12-20']
     seen = np.mean([(lag <= (OUTCOME - x).days).mean() for x in saved]); R = dict(days=len(saved), published_per_day=perday, attack_rate=rate, seen_by_outcome=float(seen), expected=float(rate * perday * len(saved) * seen)); from math import exp
     p = pd.read_csv(OUT / 'advisory.csv'); recent = int((p.y == 1).sum()) / 49152; R['recent_rate'] = recent; R['expected_low'] = float(recent * perday * .86 * len(saved))       # 0.86: the same weeks a year ago against the weeks before them

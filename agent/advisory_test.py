@@ -11,6 +11,7 @@ from llm import ModelClient
 from pydantic import BaseModel, Field
 from sklearn.metrics import roc_auc_score
 
+SPOKEN = r'in the wild|actively (?:being )?exploit|active exploitation|being exploited|(?:was|were|been) exploited|under (?:active )?attack|(?:was|were|been|got) hacked'
 class Quote(BaseModel):
     source: Literal['record', 'vendor_advisory']
     text: str = Field(description='5 to 20 words copied exactly from that source.')
@@ -53,7 +54,7 @@ def report(d):
     print('\nMAIN: final order, page minus no page   ', diff('FINAL ORDER, record and page', 'FINAL ORDER, record only'))
     print('LLM alone, page minus no page           ', diff('LLM, record and page', 'LLM, record only'))
     print('agent reading when needed minus never   ', diff('agent reads page if risk >= 20', 'agent today, never looks'))
-    said = r.page.str.contains(r'in the wild|actively (?:being )?exploit|active exploitation|being exploited|(?:was|were|been) exploited|under (?:active )?attack|(?:was|were|been|got) hacked', case=False).values; print(f'\npages already speaking of attacks: {said.sum()}, of which attacked {y[said].sum()}. Without them:', diff('FINAL ORDER, record and page', 'FINAL ORDER, record only', ~said))
+    said = r.page.str.contains(SPOKEN, case=False).values; print(f'\npages already speaking of attacks: {said.sum()}, of which attacked {y[said].sum()}. Without them:', diff('FINAL ORDER, record and page', 'FINAL ORDER, record only', ~said))
     m = r.with_page - r.without; print('average change in risk after reading: attacked', round(m[y == 1].mean(), 1), '| others', round(m[y == 0].mean(), 1)); print('quotes', int(r.n_quotes.sum()), 'from the page', int(r.page_quotes.sum()), 'not exact, removed', int(r.bad_quotes.sum()))
     print('read if risk >= 20:', int((r['first'] >= 20).sum()), 'of', len(r)); n = d[(d.page == '') & (d.y == 1)]; print(f'attacks with no readable page: {len(n)}, first risk median', n['first'].median(), '| with a page:', r['first'][y == 1].median())
     print('\nAttacked cases'); print(r[r.y == 1][['cve', 'vendor', 'lag', 'base', 'first', 'without', 'with_page']].round(3).to_string(index=False))
@@ -63,4 +64,5 @@ if __name__ == '__main__':
     snap = pd.read_parquet(D + '/snap.parquet'); snap = snap[snap.age == 0].copy(); snap['day0'] = snap['first'].dt.floor('D'); snap = snap[snap.cve.isin(d.cve)]
     model = ModelClient(Settings(llm_mode='replay' if 'replay' in sys.argv else 'live')); before = model.ledger.spent()
     d = d.merge(asyncio.run(study(d, record_only(snap), model)), on='cve'); print(f'spent on this test ${model.ledger.spent() - before:.4f}, in total ${model.ledger.spent():.4f}\n'); report(d)
-    d[['cve', 'day0', 'vendor', 'y', 'lag', 'r', 'n', 'base', 'first', 'without', 'with_page', 'used', 'enough']].to_csv(pathlib.Path(__file__).parent / 'results/advisory.csv', index=False)
+    d['speaks_of_attacks'] = d.page.str.contains(SPOKEN, case=False)
+    d[['cve', 'day0', 'vendor', 'y', 'lag', 'r', 'n', 'base', 'first', 'without', 'with_page', 'used', 'enough', 'n_quotes', 'bad_quotes', 'speaks_of_attacks']].to_csv(pathlib.Path(__file__).parent / 'results/advisory.csv', index=False)
