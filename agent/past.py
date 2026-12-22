@@ -66,12 +66,12 @@ def locked(part):
 
 def frame(part, outcome, o):
     """Cases with their answers and one outcome. Attacks that only the other list has are left out, because they were all taken into the sample on purpose."""
-    d = pd.read_csv(OUT / f'past-{part}-cases.csv', parse_dates=['day0']).merge(pd.read_csv(OUT / f'past-{part}-answers.csv'), on='cve').merge(o, on='cve').merge(pd.read_csv(OUT / 'past-spoken.csv'), on='cve'); other = 'wide' if outcome == 'cisa' else 'cisa'
+    d = pd.read_csv(OUT / f'past-{part}-cases.csv', parse_dates=['day0']).merge(pd.read_csv(OUT / f'past-{part}-answers.csv'), on='cve').merge(o, on='cve').merge(pd.read_csv(OUT / 'past-spoken.csv'), on='cve').merge(pd.read_csv(OUT / 'past-public-scores.csv'), on='cve'); other = 'wide' if outcome == 'cisa' else 'cisa'
     d['y'] = d[outcome].between(2, 90).astype(int); return d[(d.y == 1) | (d.cisa.isna() & d.wide.isna())].drop(columns=[other]).reset_index(drop=True)
 
 def compare(d):
     d = d.sort_values('cve').reset_index(drop=True); one = d['week'] = pd.Series('all', d.index); d['k'] = int(np.ceil(len(d) / 3)); b = Boot(d.v.fillna('')); y = d.y == 1; P = lambda x: place(d.model, one) + place(x, one)
-    S = {'ranking model alone': place(d.model, one), 'reads the record': P(d['first'])}; R = dict(cases=len(d), attacked=int(y.sum()), companies=int(d.v[y].nunique()))
+    S = {'ranking model alone': place(d.model, one), 'reads the record': P(d['first'])} | {n: d[c].fillna(-1) for n, c in (('CVSS', 'cvss'), ('EPSS, first forecast', 'epss')) if c in d}; R = dict(cases=len(d), attacked=int(y.sum()), companies=int(d.v[y].nunique()))
     if 'evidence' in d:
         read = d['first'] >= LOOK; near = (order(d, d.again) - d.k - .5).abs().rank(method='first') <= read.sum(); R['read'] = int(read.sum())
         S |= {'never looks': P(d.again), 'always looks': P(d.evidence), 'when needed': P(halves(d['first'], d.evidence, read)), 'when needed, asked again without evidence': P(halves(d['first'], d.again, read)), 'near the edge': P(d.evidence.where(near, d.again))}
@@ -80,9 +80,9 @@ def compare(d):
     if 'evidence' in d: R |= dict(A2=g('when needed', 'when needed, asked again without evidence'), A3=g('near the edge', 'never looks'), always=g('always looks', 'never looks'))
     return R
 
-def score(o=None):
+def score():
     R = dict(locked={p: locked(p) for p in 'AB'})
-    if o is None:                                          # the first time: open the outcomes and keep those of our cases, so anyone can repeat the scoring
+    if not OUTCOMES.exists():                              # the first time: open the outcomes and keep those of our cases, so anyone can repeat the scoring
         P = studied(); o = outcomes(P[P.pool]); used = pd.concat([pd.read_csv(OUT / f'past-{p}-cases.csv').cve for p in 'AB']).unique(); o[o.cve.isin(used) & (o.cisa.notna() | o.wide.notna())].to_csv(OUTCOMES, index=False)
     o = pd.concat([pd.read_csv(OUT / f'past-{p}-cases.csv')[['cve']] for p in 'AB']).drop_duplicates().merge(pd.read_csv(OUTCOMES), on='cve', how='left')
     for name in ('cisa', 'wide'):

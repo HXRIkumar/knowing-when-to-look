@@ -14,7 +14,7 @@ def test_the_case_files_say_nothing_about_the_outcome():
     for p in 'AB':
         c = pd.read_csv(OUT / f'past-{p}-cases.csv'); assert list(c.columns) == ['cve', 'day0', 'v', 'week', 'model'] and not c.day0.is_monotonic_increasing
 def test_attacks_known_only_to_the_other_list_are_left_out(tmp_path, monkeypatch):
-    monkeypatch.setattr(T, 'OUT', tmp_path); c = list('abcd'); pd.DataFrame(dict(cve=c, day0='2025-01-01', v=c, week='w', model=.5)).to_csv(tmp_path / 'past-A-cases.csv', index=False); pd.DataFrame(dict(cve=c, first=1)).to_csv(tmp_path / 'past-A-answers.csv', index=False); pd.DataFrame(dict(cve=c, spoken=False)).to_csv(tmp_path / 'past-spoken.csv', index=False)
+    monkeypatch.setattr(T, 'OUT', tmp_path); c = list('abcd'); pd.DataFrame(dict(cve=c, day0='2025-01-01', v=c, week='w', model=.5)).to_csv(tmp_path / 'past-A-cases.csv', index=False); pd.DataFrame(dict(cve=c, first=1)).to_csv(tmp_path / 'past-A-answers.csv', index=False); pd.DataFrame(dict(cve=c, spoken=False)).to_csv(tmp_path / 'past-spoken.csv', index=False); pd.DataFrame(dict(cve=c, cvss=5., epss=.1)).to_csv(tmp_path / 'past-public-scores.csv', index=False)
     o = pd.DataFrame(dict(cve=c, cisa=[5, np.nan, np.nan, 1], wide=[5, 9, np.nan, 1])); assert T.frame('A', 'cisa', o).set_index('cve').y.to_dict() == dict(a=1, c=0) and T.frame('A', 'wide', o).set_index('cve').y.to_dict() == dict(a=1, b=1, c=0)
 def test_nothing_is_scored_before_the_answers_are_locked(monkeypatch):
     monkeypatch.setattr(T, 'outcomes', lambda P: pytest.fail('outcome was read'))

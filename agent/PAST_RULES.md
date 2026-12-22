@@ -30,7 +30,7 @@ Written on 22 December 2026, before any prediction in this test was made.
 
 A2 is the main question of the [forward test](FORWARD_RULES.md), with evidence tools instead of vendor pages. A3 tests the idea from the [sufficiency analysis](SUFFICIENCY_RESULTS.md) on new answers.
 
-**Also reported:** always looking minus never looking; attacks in the top third; whether each look rule finds the decisions that looking changes, against random reading; results for each half-year; results without records that already speak of attacks; and results without the period of test 1.
+**Also reported:** CVSS and the first EPSS forecast on the same cases; always looking minus never looking; attacks in the top third; whether each look rule finds the decisions that looking changes, against random reading; results for each half-year; results without records that already speak of attacks; and results without the period of test 1.
 
 ## Part B: the tested agent on a period it was not fully tested on
 
