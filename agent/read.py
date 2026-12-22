@@ -33,7 +33,7 @@ async def main(days):
             if late != 1: print(d, 'pages not saved:', 'the day is not finished' if late < 1 else 'too late, they may have been edited since'); continue
             f.write_text(json.dumps(collect(d, [r['cve'] for r in view['rows']]), ensure_ascii=False))
         pages = json.loads(f.read_text()); out = L / f'agent/{d}.json'; seen = json.load(open(out)) if out.exists() else {}; ev = record_only(pd.read_parquet(L / f'records/{d}.parquet'))
-        if not (LED / f'pages-{d}.csv').exists(): save(f'pages-{d}.csv', [dict(cve=p['cve'], characters=len(p['text']), sha256=p['sha256'], read_at_utc=p['read_at_utc'], pages=' '.join(p['used'])) for p in pages])
+        if not (LED / f'pages-{d}.csv').exists(): save(f'pages-{d}.csv', [dict(cve=p['cve'], characters=len(p['text']), sha256=p['sha256'], record_sha256=hashlib.sha256(json.dumps(ev.record(p['cve']), sort_keys=True).encode()).hexdigest(), read_at_utc=p['read_at_utc'], pages=' '.join(p['used'])) for p in pages])
         if not seen or not model.ledger.remaining(): print(d, sum(bool(p['text']) for p in pages), 'of', len(pages), 'pages saved. The LLM did not read them: no agent result for the day, or the spending cap is reached.'); continue
         async def one(p):
             a = (await model.complete('reassess', instructions=G.RULES, input=ask(ev.record(p['cve']), p['text']), schema=Answer, max_output_tokens=250)).parsed
