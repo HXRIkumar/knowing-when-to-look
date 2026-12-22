@@ -1,0 +1,94 @@
+48,351 published. Attacked: {'cisa': 97, 'wide': 163, 'only_other_lists': 68}
+
+Act or watch                                                    CISA 76.3 (66.9 to 84.8)    n=74  later=25  wide 73.0 (65.1 to 80.9)    other lists  69.1  used 4.86%
+Same model, no watching                                         CISA 58.8 (48.5 to 69.0)    n=57  later=0   wide 52.8 (42.7 to 62.6)    other lists  45.6  used 5.00%
+First-day ranking model                                         CISA 56.7 (46.8 to 66.3)    n=55  later=0   wide 51.5 (42.4 to 60.6)    other lists  45.6  used 5.00%
+Rule: scanner or Metasploit first, then first-                  CISA 60.8 (51.7 to 69.9)    n=59  later=11  wide 68.1 (60.8 to 75.0)    other lists  80.9  used 4.91%
+Rule: any exploit first, then CVSS                              CISA 55.7 (44.0 to 67.9)    n=54  later=47  wide 56.4 (48.1 to 65.1)    other lists  63.2  used 4.66%
+EPSS, watched daily                                             CISA 27.8 (18.6 to 38.4)    n=27  later=27  wide 45.4 (35.7 to 55.5)    other lists  76.5  used 4.78%
+EPSS, first score                                               CISA 24.7 (16.7 to 33.6)    n=24  later=21  wide 27.0 (20.5 to 34.0)    other lists  32.4  used 4.99%
+CVSS                                                            CISA 32.0 (22.7 to 42.3)    n=31  later=0   wide 34.4 (26.7 to 43.2)    other lists  36.8  used 5.00%
+Act or watch                                   watch=0          CISA 58.8 (48.5 to 69.0)    n=57  later=0   wide 52.8 (42.7 to 62.6)    other lists  45.6  used 5.00%
+Act or watch                                   watch=1          CISA 62.9 (52.2 to 73.5)    n=61  later=7   wide 57.7 (47.8 to 67.5)    other lists  51.5  used 5.00%
+Act or watch                                   watch=2          CISA 67.0 (57.1 to 76.9)    n=65  later=12  wide 60.1 (50.9 to 69.3)    other lists  51.5  used 4.99%
+Act or watch                                   watch=3          CISA 75.3 (65.4 to 84.6)    n=73  later=20  wide 66.9 (58.7 to 75.4)    other lists  55.9  used 4.99%
+Act or watch                                   watch=5          CISA 75.3 (65.1 to 84.5)    n=73  later=21  wide 68.1 (60.1 to 76.4)    other lists  58.8  used 4.99%
+Act or watch                                   watch=7          CISA 76.3 (67.0 to 84.8)    n=74  later=23  wide 70.6 (62.7 to 78.5)    other lists  63.2  used 4.99%
+Act or watch                                   watch=14         CISA 77.3 (67.9 to 85.5)    n=75  later=25  wide 73.0 (65.8 to 80.6)    other lists  67.6  used 4.98%
+Act or watch                                   watch=30         CISA 76.3 (66.9 to 84.8)    n=74  later=25  wide 73.0 (65.1 to 80.9)    other lists  69.1  used 4.93%
+Act or watch                                   watch=60         CISA 76.3 (66.9 to 84.8)    n=74  later=25  wide 73.0 (65.1 to 80.9)    other lists  69.1  used 4.91%
+Act or watch                                   delay=1          CISA 73.2 (62.5 to 82.8)    n=71  later=24  wide 71.2 (63.6 to 78.9)    other lists  70.6  used 4.87%
+Act or watch                                   delay=2          CISA 74.2 (64.9 to 83.3)    n=72  later=21  wide 72.4 (65.4 to 80.0)    other lists  72.1  used 4.88%
+Act or watch                                   delay=3          CISA 72.2 (63.4 to 81.5)    n=70  later=19  wide 72.4 (65.3 to 80.1)    other lists  76.5  used 4.89%
+Act or watch                                   drop=('poc',)    CISA 74.2 (65.6 to 83.0)    n=72  later=14  wide 77.3 (71.1 to 83.7)    other lists  83.8  used 4.89%
+Act or watch                                   drop=('nuclei',) CISA 76.3 (66.7 to 84.9)    n=74  later=29  wide 68.1 (58.0 to 77.9)    other lists  57.4  used 4.80%
+Act or watch                                   drop=('msf',)    CISA 77.3 (68.2 to 85.5)    n=75  later=25  wide 74.2 (67.0 to 81.6)    other lists  70.6  used 4.87%
+Act or watch                                   drop=('spoc',)   CISA 74.2 (64.2 to 83.1)    n=72  later=25  wide 72.4 (64.6 to 80.3)    other lists  70.6  used 4.86%
+Act or watch                                   drop=('sact',)   CISA 76.3 (66.9 to 84.8)    n=74  later=25  wide 73.0 (65.1 to 80.9)    other lists  69.1  used 4.86%
+Act or watch                                   budget=0.01      CISA 53.6 (41.7 to 65.5)    n=52  later=37  wide 46.6 (38.6 to 55.9)    other lists  41.2  used 0.95%
+Same model, no watching                        budget=0.01      CISA 25.8 (16.5 to 36.4)    n=25  later=0   wide 19.6 (12.8 to 27.1)    other lists  13.2  used 1.00%
+First-day ranking model                        budget=0.01      CISA 24.7 (15.5 to 35.2)    n=24  later=0   wide 21.5 (14.4 to 29.3)    other lists  19.1  used 1.00%
+Rule: scanner or Metasploit first, then first- budget=0.01      CISA 16.5 (8.5 to 25.6)     n=16  later=12  wide 24.5 (16.8 to 32.4)    other lists  39.7  used 0.93%
+Rule: any exploit first, then CVSS             budget=0.01      CISA 27.8 (17.6 to 38.8)    n=27  later=25  wide 34.4 (26.3 to 42.8)    other lists  48.5  used 1.01%
+EPSS, watched daily                            budget=0.01      CISA 15.5 (7.9 to 24.4)     n=15  later=15  wide 20.9 (14.3 to 28.1)    other lists  32.4  used 0.96%
+EPSS, first score                              budget=0.01      CISA 4.1 (1.0 to 8.5)       n=4   later=4   wide 8.0 (4.3 to 12.3)      other lists  14.7  used 1.00%
+CVSS                                           budget=0.01      CISA 13.4 (7.1 to 20.5)     n=13  later=0   wide 12.3 (7.5 to 17.6)     other lists  10.3  used 1.00%
+Act or watch                                   budget=0.015     CISA 59.8 (48.1 to 71.1)    n=58  later=34  wide 53.4 (44.8 to 62.7)    other lists  48.5  used 1.45%
+Same model, no watching                        budget=0.015     CISA 32.0 (21.2 to 44.0)    n=31  later=0   wide 27.0 (18.8 to 36.0)    other lists  22.1  used 1.50%
+First-day ranking model                        budget=0.015     CISA 28.9 (18.3 to 41.1)    n=28  later=0   wide 25.2 (17.3 to 34.0)    other lists  22.1  used 1.50%
+Rule: scanner or Metasploit first, then first- budget=0.015     CISA 29.9 (18.8 to 41.0)    n=29  later=15  wide 33.7 (24.7 to 42.5)    other lists  47.1  used 1.42%
+Rule: any exploit first, then CVSS             budget=0.015     CISA 30.9 (20.7 to 42.2)    n=30  later=26  wide 39.9 (31.1 to 48.8)    other lists  57.4  used 1.42%
+EPSS, watched daily                            budget=0.015     CISA 16.5 (8.9 to 25.8)     n=16  later=16  wide 30.1 (21.8 to 39.1)    other lists  50.0  used 1.44%
+EPSS, first score                              budget=0.015     CISA 8.2 (3.2 to 13.8)      n=8   later=8   wide 11.7 (7.0 to 17.1)     other lists  19.1  used 1.50%
+CVSS                                           budget=0.015     CISA 14.4 (8.0 to 22.0)     n=14  later=0   wide 16.0 (10.7 to 22.1)    other lists  17.6  used 1.50%
+Act or watch                                   budget=0.02      CISA 62.9 (51.7 to 74.0)    n=61  later=30  wide 56.4 (47.9 to 65.5)    other lists  50.0  used 1.93%
+Same model, no watching                        budget=0.02      CISA 37.1 (26.4 to 48.9)    n=36  later=0   wide 31.9 (23.2 to 41.2)    other lists  26.5  used 2.00%
+First-day ranking model                        budget=0.02      CISA 37.1 (26.6 to 48.9)    n=36  later=0   wide 33.1 (24.9 to 42.3)    other lists  29.4  used 2.00%
+Rule: scanner or Metasploit first, then first- budget=0.02      CISA 39.2 (28.2 to 50.4)    n=38  later=17  wide 46.6 (37.0 to 55.6)    other lists  60.3  used 1.92%
+Rule: any exploit first, then CVSS             budget=0.02      CISA 36.1 (25.0 to 48.0)    n=35  later=30  wide 44.8 (36.0 to 53.8)    other lists  60.3  used 1.86%
+EPSS, watched daily                            budget=0.02      CISA 20.6 (12.6 to 29.6)    n=20  later=20  wide 35.0 (26.3 to 44.3)    other lists  60.3  used 1.89%
+EPSS, first score                              budget=0.02      CISA 12.4 (6.5 to 18.9)     n=12  later=11  wide 14.7 (9.6 to 20.4)     other lists  20.6  used 2.00%
+CVSS                                           budget=0.02      CISA 16.5 (9.6 to 24.6)     n=16  later=0   wide 18.4 (12.9 to 25.2)    other lists  20.6  used 2.00%
+Act or watch                                   budget=0.025     CISA 63.9 (52.6 to 75.0)    n=62  later=28  wide 58.3 (49.7 to 67.4)    other lists  52.9  used 2.42%
+Same model, no watching                        budget=0.025     CISA 42.3 (31.6 to 53.4)    n=41  later=0   wide 36.2 (27.0 to 45.8)    other lists  29.4  used 2.50%
+First-day ranking model                        budget=0.025     CISA 44.3 (33.7 to 55.4)    n=43  later=0   wide 38.7 (29.9 to 48.1)    other lists  32.4  used 2.50%
+Rule: scanner or Metasploit first, then first- budget=0.025     CISA 43.3 (32.6 to 54.2)    n=42  later=18  wide 49.7 (40.5 to 58.5)    other lists  64.7  used 2.41%
+Rule: any exploit first, then CVSS             budget=0.025     CISA 44.3 (33.0 to 56.3)    n=43  later=38  wide 49.7 (41.2 to 58.5)    other lists  61.8  used 2.31%
+EPSS, watched daily                            budget=0.025     CISA 20.6 (12.6 to 29.6)    n=20  later=20  wide 35.6 (26.8 to 44.9)    other lists  61.8  used 2.39%
+EPSS, first score                              budget=0.025     CISA 15.5 (8.9 to 22.9)     n=15  later=13  wide 19.0 (13.1 to 25.5)    other lists  26.5  used 2.49%
+CVSS                                           budget=0.025     CISA 19.6 (12.3 to 28.1)    n=19  later=0   wide 20.2 (14.5 to 27.3)    other lists  20.6  used 2.50%
+Act or watch                                   budget=0.03      CISA 67.0 (56.8 to 76.9)    n=65  later=28  wide 63.2 (55.1 to 71.9)    other lists  58.8  used 2.91%
+Same model, no watching                        budget=0.03      CISA 45.4 (34.0 to 56.9)    n=44  later=0   wide 40.5 (30.9 to 50.3)    other lists  35.3  used 3.00%
+First-day ranking model                        budget=0.03      CISA 46.4 (35.3 to 57.4)    n=45  later=0   wide 41.1 (32.3 to 50.6)    other lists  35.3  used 3.00%
+Rule: scanner or Metasploit first, then first- budget=0.03      CISA 45.4 (34.5 to 56.4)    n=44  later=19  wide 52.1 (43.3 to 60.7)    other lists  66.2  used 2.91%
+Rule: any exploit first, then CVSS             budget=0.03      CISA 47.4 (36.0 to 59.6)    n=46  later=41  wide 50.9 (42.7 to 59.6)    other lists  61.8  used 2.79%
+EPSS, watched daily                            budget=0.03      CISA 24.7 (16.2 to 34.4)    n=24  later=24  wide 39.9 (30.6 to 49.4)    other lists  67.6  used 2.86%
+EPSS, first score                              budget=0.03      CISA 17.5 (10.5 to 25.3)    n=17  later=14  wide 21.5 (15.3 to 28.3)    other lists  29.4  used 2.99%
+CVSS                                           budget=0.03      CISA 25.8 (17.4 to 35.1)    n=25  later=0   wide 27.0 (20.3 to 35.1)    other lists  27.9  used 3.00%
+Act or watch                                   budget=0.04      CISA 72.2 (62.0 to 81.3)    n=70  later=28  wide 68.1 (60.1 to 76.2)    other lists  63.2  used 3.89%
+Same model, no watching                        budget=0.04      CISA 48.5 (37.5 to 59.6)    n=47  later=0   wide 44.8 (34.8 to 54.8)    other lists  41.2  used 4.00%
+First-day ranking model                        budget=0.04      CISA 51.5 (41.0 to 62.4)    n=50  later=0   wide 47.2 (37.7 to 56.8)    other lists  42.6  used 4.00%
+Rule: scanner or Metasploit first, then first- budget=0.04      CISA 52.6 (42.9 to 62.4)    n=51  later=11  wide 60.7 (52.8 to 68.5)    other lists  75.0  used 3.91%
+Rule: any exploit first, then CVSS             budget=0.04      CISA 51.5 (39.7 to 64.3)    n=50  later=44  wide 54.0 (45.5 to 62.8)    other lists  63.2  used 3.83%
+EPSS, watched daily                            budget=0.04      CISA 26.8 (17.7 to 37.2)    n=26  later=26  wide 43.6 (34.0 to 53.4)    other lists  73.5  used 3.82%
+EPSS, first score                              budget=0.04      CISA 18.6 (11.2 to 26.8)    n=18  later=15  wide 22.7 (16.8 to 29.4)    other lists  30.9  used 3.99%
+CVSS                                           budget=0.04      CISA 29.9 (20.9 to 39.6)    n=29  later=0   wide 30.7 (23.5 to 38.9)    other lists  30.9  used 4.00%
+Act or watch                                   budget=0.1       CISA 91.8 (85.4 to 97.1)    n=89  later=18  wide 89.0 (83.5 to 94.4)    other lists  85.3  used 9.77%
+Same model, no watching                        budget=0.1       CISA 74.2 (63.9 to 84.2)    n=72  later=0   wide 66.9 (55.8 to 77.3)    other lists  57.4  used 10.00%
+First-day ranking model                        budget=0.1       CISA 74.2 (63.5 to 84.4)    n=72  later=0   wide 68.1 (59.0 to 77.3)    other lists  60.3  used 10.00%
+Rule: scanner or Metasploit first, then first- budget=0.1       CISA 76.3 (67.1 to 85.2)    n=74  later=8   wide 81.6 (75.0 to 87.8)    other lists  91.2  used 9.90%
+Rule: any exploit first, then CVSS             budget=0.1       CISA 67.0 (56.9 to 77.2)    n=65  later=41  wide 71.8 (64.9 to 78.5)    other lists  80.9  used 9.03%
+EPSS, watched daily                            budget=0.1       CISA 40.2 (30.0 to 51.0)    n=39  later=37  wide 56.4 (47.4 to 65.5)    other lists  85.3  used 9.25%
+EPSS, first score                              budget=0.1       CISA 38.1 (28.0 to 48.5)    n=37  later=33  wide 43.6 (35.7 to 51.0)    other lists  52.9  used 9.96%
+CVSS                                           budget=0.1       CISA 46.4 (35.8 to 58.0)    n=45  later=0   wide 48.5 (39.0 to 58.7)    other lists  52.9  used 10.00%
+
+Act or watch minus ...
+Same model, no watching                        CISA 17.5 (10.0 to 25.0)      wide 20.2 (14.2 to 26.5)      other lists 23.5 (12.3 to 34.4)      won 19 lost 2
+First-day ranking model                        CISA 19.6 (10.9 to 28.0)      wide 21.5 (14.5 to 28.8)      other lists 23.5 (11.8 to 35.8)      won 23 lost 4
+Rule: scanner or Metasploit first, then first- CISA 15.5 (4.4 to 25.7)       wide 4.9 (-5.5 to 14.5)       other lists -11.8 (-23.8 to 1.5)     won 21 lost 6
+Rule: any exploit first, then CVSS             CISA 20.6 (7.3 to 33.0)       wide 16.6 (6.1 to 27.3)       other lists 5.9 (-8.0 to 21.4)       won 25 lost 5
+EPSS, watched daily                            CISA 48.5 (33.3 to 62.0)      wide 27.6 (13.4 to 41.5)      other lists -7.4 (-20.3 to 7.3)      won 51 lost 4
+EPSS, first score                              CISA 51.5 (39.5 to 62.6)      wide 46.0 (36.3 to 56.0)      other lists 36.8 (22.1 to 53.7)      won 54 lost 4
+CVSS                                           CISA 44.3 (32.3 to 55.9)      wide 38.7 (29.7 to 47.4)      other lists 32.4 (18.6 to 45.6)      won 48 lost 5
+
+By quarter {'2025Q1': {'attacked': 26, 'ours': 22, 'base': 15}, '2025Q2': {'attacked': 27, 'ours': 19, 'base': 18}, '2025Q3': {'attacked': 24, 'ours': 17, 'base': 12}, '2025Q4': {'attacked': 20, 'ours': 16, 'base': 10}}
