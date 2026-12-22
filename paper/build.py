@@ -1,5 +1,5 @@
 """Rebuild every number, table and chart of the paper from the files in this repository.   ./paper/build.sh
-Writes PAPER.md, Knowing-When-to-Look.pdf and agent/{SUFFICIENCY,WIDER,PAST}_RESULTS.md from the templates in src/. `--check` changes nothing and fails if anything differs."""
+Writes PAPER.md, ACT-OR-WATCH.md, their PDFs and agent/{SUFFICIENCY,WIDER,PAST}_RESULTS.md from the templates in src/. The second paper, ACT-OR-WATCH.md, reads the recorded results in watch/results (`python watch/evaluate.py again` recomputes them). `--check` changes nothing and fails if anything differs."""
 import contextlib, io, json, pathlib, re, shutil, subprocess, sys, tempfile
 import numpy as np, pandas as pd
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; AG = ROOT / 'agent'; sys.path[:0] = [str(AG)]
@@ -12,6 +12,34 @@ def recall(P, a, b=None):
     """Share of later attacks found, or a difference of two, in points. Companies with attacks are resampled, as in the tests."""
     d = P[P.y == 1]; x = d[a] - (d[b] if b else 0); g = x.groupby(d.v).sum(); n = d.groupby('v').size(); i = np.random.default_rng(0).integers(0, len(g), (K, len(g)))
     return [100 * x.mean(), *np.percentile(100 * g.values[i].sum(1) / n.values[i].sum(1), [2.5, 97.5])]
+
+NAMES = dict(ours='Act or watch', nowatch='Same model, no watching', base='First-day ranking model', rule='Rule: scanner or Metasploit first, then first-day model', exploit='Rule: any exploit first, then CVSS', epss='EPSS, watched daily', epss0='EPSS, first score', cvss='CVSS')
+def watched():
+    """Recorded results of act or watch, under short names."""
+    G = dict(cisa='cisa', wide='wide', only_other_lists='other'); W = {}; read = lambda f: json.loads((ROOT / 'watch/results' / f).read_text())
+    for part, f in (('choose', 'choose-2025.json'), ('test', 'test-2026.json')):
+        R = read(f); runs = R['runs']; one = lambda name, **o: next(r for r in runs if r['method'] == NAMES[name] and all(r.get(k) == o.get(k) for k in ('watch', 'delay', 'drop', 'budget'))); sh = lambda r: {b: r[a]['share'] for a, b in G.items()}
+        drops = [r['cisa']['share'][0] for r in runs if r.get('drop')]; W[part] = dict(published=R['published'], attacked={b: R['attacked'][a] for a, b in G.items()}, lead=one('ours')['days_before'], drop_low=min(drops), drop_high=max(drops), **{n: sh(one(n)) for n in NAMES},
+            gain={n: {b: R['gains'][NAMES[n]][a] for a, b in G.items()} | {k: R['gains'][NAMES[n]][k] for k in ('won', 'lost')} for n in NAMES if n != 'ours'},
+            budget={n: {str(b): one(n, budget=None if b == .05 else b)['cisa']['share'] for b in (.01, .015, .02, .025, .03, .04, .05, .1)} for n in NAMES}, days={str(w): one('ours', watch=w)['cisa']['share'] for w in (0, 1, 2, 3, 5, 7, 14, 30, 60)}, delay={str(k): one('ours', delay=k)['cisa']['share'] for k in (1, 2, 3)})
+        if 'llm' in R: L = R['llm']; W[part]['llm'] = dict(attacked=L['attacked'], both=L['with LLM'], ours=L['act or watch'], base=L[NAMES['base']], gain=L['gain over act or watch'])
+    A = read('after.json'); W['after'] = {m: dict(public=e['public'], none=e['not public'], others=e['others with public exploit']) for m, e in A['evidence'].items()} | dict(less=A['2026 only']['same catch with less']['0.02'], mean={n: {g: A['2026 only'][g][NAMES[n]]['mean_1_to_5'] for g in ('cisa', 'wide')} for n in ('base', 'rule', 'exploit', 'epss', 'cvss')})
+    e = W['after']['test']; W['after'] |= dict(missed_none=e['none']['attacked'] - e['none']['ours'], missed=e['none']['attacked'] - e['none']['ours'] + e['public']['attacked'] - e['public']['ours']); return W
+
+def lines(series, ticks, top, note, label, mark=None):
+    """A line chart with one named line per series. series: (name, colour, values)."""
+    W, H, L, base, up = 640, 292, 46, 236, 14; end = W - 178; X = lambda i: L + 10 + i * (end - L - 10) / (len(ticks) - 1); Y = lambda v: base - (base - up) * v / top
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Helvetica,Arial,sans-serif" font-size="12.5" fill="#191919" role="img" aria-label="{label}"><rect width="{W}" height="{H}" fill="#fff"/>']
+    for v in range(0, top + 1, 20): s.append(f'<path d="M{L} {Y(v):.1f}H{end}" stroke="#e4e4e4"/><text x="{L - 8}" y="{Y(v) + 4:.1f}" text-anchor="end" fill="#666">{v}%</text>')
+    for i, t in enumerate(ticks): s.append(f'<text x="{X(i):.1f}" y="{base + 18}" text-anchor="middle" fill="#666">{t}</text>')
+    if mark: s.append(f'<path d="M{L} {Y(mark[0]):.1f}H{end}" stroke="#666" stroke-width="1.5" stroke-dasharray="6 4"/><text x="{L + 4}" y="{Y(mark[0]) - 6:.1f}" fill="#666" font-size="11.5" stroke="#fff" stroke-width="4" paint-order="stroke">{mark[1]}</text>')
+    for name, colour, v in series:
+        s.append(f'<path d="M' + 'L'.join(f'{X(i):.1f} {Y(x):.1f}' for i, x in enumerate(v)) + f'" fill="none" stroke="{colour}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'); s += [f'<circle cx="{X(i):.1f}" cy="{Y(x):.1f}" r="4" fill="{colour}" stroke="#fff" stroke-width="2"/>' for i, x in enumerate(v)]; s.append(f'<text x="{end + 12}" y="{Y(v[-1]) + 4:.1f}">{name} <tspan font-weight="bold">{v[-1]:.0f}%</tspan></text>')
+    return ''.join(s) + f'<text x="{L}" y="{H - 8}" fill="#666" font-size="11.5">{note}</text></svg>\n'
+def watch_charts(N):
+    t = N['w']['test']; b = ['0.01', '0.015', '0.02', '0.025', '0.03', '0.04', '0.05']; d = ['0', '1', '2', '3', '5', '7', '14', '30', '60']
+    return {HERE / 'figures/budget.svg': lines([(n, c, [t['budget'][k][x][0] for x in b]) for n, c, k in (('Act or watch', '#257de0', 'ours'), ('First-day model', '#f47230', 'base'), ('CVSS', '#00b894', 'cvss'), ('EPSS, daily', '#f2a600', 'epss'))], ['1%', '1.5%', '2%', '2.5%', '3%', '4%', '5%'], 80, 'Budget: share of new vulnerabilities handled. Test on 2026, attacks caught before CISA confirmed them.', 'Act or watch catches more attacks than the other methods at every budget from 1 to 5 percent', (t['base']['cisa'][0], f"first-day model at 5%: {t['base']['cisa'][0]:.0f}%")),
+            HERE / 'figures/days.svg': lines([(n, c, [N['w'][p]['days'][x][0] for x in d]) for n, c, p in (('2025 (design)', '#f47230', 'choose'), ('2026 (test)', '#257de0', 'test'))], d, 80, 'Days a vulnerability is kept under watch after it is published. Budget 5%.', 'More days of watching catch more attacks, with the same budget')}
 
 def numbers():
     s = pd.read_parquet(HERE / 'data/scores.parquet'); s['week'] = s.day0.dt.to_period('W'); n = {}
@@ -52,7 +80,7 @@ def numbers():
     n['s'] = F.main(); n['s']['inside'] = {}
     for t, d in zip(('test1', 'test2'), F.load()): d = d.reset_index(drop=True); d['k'] = np.ceil(d.groupby('week').cve.transform('size') / 3); n['s']['inside'][t] = 100 * float(F.top(d, d.never)[d['first'] >= F.LOOK].mean())
     with contextlib.redirect_stdout(io.StringIO()): T.power()
-    n['fwd'] = json.loads((AG / 'results/forward-power.json').read_text()); n['cost'] = sum(json.loads(l)['usage']['cost_usd'] for f in ('assess', 'reassess') for l in open(AG / f'recordings/{f}.jsonl')); return json.loads(json.dumps(n))
+    n['fwd'] = json.loads((AG / 'results/forward-power.json').read_text()); n['w'] = watched(); n['cost'] = sum(json.loads(l)['usage']['cost_usd'] for f in ('assess', 'reassess') for l in open(AG / f'recordings/{f}.jsonl')); return json.loads(json.dumps(n))
 
 class Dot(dict): __getattr__ = dict.__getitem__
 dot = lambda x: Dot({k: dot(v) for k, v in x.items()}) if isinstance(x, dict) else [dot(v) for v in x] if isinstance(x, list) else x
@@ -83,11 +111,11 @@ def pdf(md, to):
         subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', f'--user-data-dir={f}/c', f'--print-to-pdf={to}', h.as_uri()], check=True, capture_output=True, timeout=90)
 
 if __name__ == '__main__':
-    N = numbers(); N['bands'] = bands_table(N); out = {HERE / 'figures/risk.svg': chart(N), HERE / 'numbers.json': json.dumps({k: v for k, v in N.items() if k != 'bands'}, indent=1, ensure_ascii=False)}
-    for t, to in (('PAPER.md', HERE / 'PAPER.md'), ('SUFFICIENCY_RESULTS.md', AG / 'SUFFICIENCY_RESULTS.md'), ('WIDER_RESULTS.md', AG / 'WIDER_RESULTS.md'), ('PAST_RESULTS.md', AG / 'PAST_RESULTS.md')):
+    N = numbers(); N['bands'] = bands_table(N); out = {HERE / 'figures/risk.svg': chart(N), HERE / 'numbers.json': json.dumps({k: v for k, v in N.items() if k != 'bands'}, indent=1, ensure_ascii=False)} | watch_charts(N)
+    for t, to in (('PAPER.md', HERE / 'PAPER.md'), ('ACT-OR-WATCH.md', HERE / 'ACT-OR-WATCH.md'), ('SUFFICIENCY_RESULTS.md', AG / 'SUFFICIENCY_RESULTS.md'), ('WIDER_RESULTS.md', AG / 'WIDER_RESULTS.md'), ('PAST_RESULTS.md', AG / 'PAST_RESULTS.md')):
         if (HERE / 'src' / t).exists(): out[to] = fill((HERE / 'src' / t).read_text(), N)
     if '--check' in sys.argv:
         bad = [str(f.relative_to(ROOT)) for f, x in out.items() if not f.exists() or f.read_text() != x]; print('Different: ' + ', '.join(bad) if bad else f'All {len(out)} files match the data.'); sys.exit(bool(bad))
     for f, x in out.items(): f.parent.mkdir(exist_ok=True); f.write_text(x)
-    if pathlib.Path(CHROME).exists() and (HERE / 'PAPER.md').exists(): pdf((HERE / 'PAPER.md').read_text(), HERE / 'Knowing-When-to-Look.pdf')
+    if pathlib.Path(CHROME).exists() and (HERE / 'PAPER.md').exists(): pdf((HERE / 'PAPER.md').read_text(), HERE / 'Knowing-When-to-Look.pdf'); pdf((HERE / 'ACT-OR-WATCH.md').read_text(), HERE / 'Act-or-Watch.pdf')
     print('Built', ', '.join(str(f.relative_to(ROOT)) for f in out))
