@@ -425,12 +425,74 @@
    }
   }
  },
- "missed": {
-  "n": 28,
-  "no_exploit_public_before_listing": 24,
-  "exploit_was_public": 4
+ "evidence": {
+  "choose": {
+   "public": {
+    "attacked": 60,
+    "ours": 55,
+    "base": 35,
+    "share": [
+     91.66666666666666,
+     82.45614035087719,
+     98.46153846153847
+    ],
+    "share_base": [
+     58.333333333333336,
+     44.733805668016196,
+     71.6431990988454
+    ]
+   },
+   "not public": {
+    "attacked": 37,
+    "ours": 19,
+    "base": 20,
+    "share": [
+     51.35135135135135,
+     34.28383458646616,
+     67.85714285714286
+    ],
+    "share_base": [
+     54.054054054054056,
+     39.02439024390244,
+     68.08752417794972
+    ]
+   },
+   "others with public exploit": 3.5893397438554318
+  },
+  "test": {
+   "public": {
+    "attacked": 54,
+    "ours": 50,
+    "base": 34,
+    "share": [
+     92.5925925925926,
+     82.92682926829268,
+     100.0
+    ],
+    "share_base": [
+     62.96296296296296,
+     46.57475200755786,
+     78.84868421052632
+    ]
+   },
+   "not public": {
+    "attacked": 40,
+    "ours": 16,
+    "base": 18,
+    "share": [
+     40.0,
+     20.500000000000004,
+     58.536585365853654
+    ],
+    "share_base": [
+     45.0,
+     25.71245421245421,
+     63.41463414634146
+    ]
+   },
+   "others with public exploit": 3.600726590882456
+  }
  },
- "attacked with public exploit before listing": 54,
  "caught by watching": [
   {
    "cve": "CVE-2025-15556",
