@@ -1,6 +1,7 @@
 #!/bin/sh
 # What the daily job runs: save yesterday's pages once, then push the new ledger files. Safe to start often.
 cd "$(dirname "$0")" || exit 1
+PATH=/opt/homebrew/bin:/usr/local/bin:$PATH      # macOS starts this job with its own old Python first
 day=$(date -u -v-1d +%F)
 if [ ! -f "ledger/pages-$day.csv" ]; then
 echo "=== $(date '+%F %T') saving $day"
